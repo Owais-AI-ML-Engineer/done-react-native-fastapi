@@ -1,9 +1,9 @@
 @echo off
 rem Starts the database and the backend for a phone that is connected with adb. Close the window to stop the backend.
-cd /d "%~dp0backend"
+cd /d "%~dp0"
 set "PG=C:\Program Files\PostgreSQL\18\bin"
 rem A fresh start, also when the database got stuck the last time. It repairs itself from its log, so nothing is lost.
-"%PG%\pg_ctl.exe" -D ..\.database -o "-p 55432 -c listen_addresses=127.0.0.1" -l ..\.database\log.txt -m immediate -w restart
+"%PG%\pg_ctl.exe" -D .database -o "-p 55432 -c listen_addresses=127.0.0.1" -l .database\log.txt -m immediate -w restart
 "%PG%\psql.exe" -h 127.0.0.1 -p 55432 -U done -d postgres -tAc "select 1 from pg_database where datname='done_dev'" | findstr 1 >nul || "%PG%\createdb.exe" -h 127.0.0.1 -p 55432 -U done done_dev
 .venv\Scripts\python -m alembic upgrade head
 rem The way from the phone is lost whenever the phone reconnects, so it is made again every 5 seconds.

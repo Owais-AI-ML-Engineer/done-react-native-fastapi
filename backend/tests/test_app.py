@@ -1,3 +1,6 @@
+import re
+from pathlib import Path
+
 import httpx
 from fastapi.testclient import TestClient
 
@@ -30,3 +33,16 @@ def test_without_database_the_app_gets_a_readable_answer(settings):
     with TestClient(create_app(settings, httpx.MockTransport(lambda r: None))) as client:
         reply = client.get("/health")
     assert (reply.status_code, reply.json()["code"]) == (503, "unavailable")
+
+
+def test_features_never_use_the_tables_of_each_other():
+    features = Path(__file__).parents[1] / "app" / "features"
+    for file in features.rglob("*.py"):
+        own = file.relative_to(features).parts[0]
+        for other, rest in re.findall(r"from app\.features\.(\w+)(.*)", file.read_text(encoding="utf-8")):
+            assert other == own or re.match(r"\.(service|schemas) import | import service", rest), f"{file}: {other}{rest}"
+
+
+def test_core_knows_no_feature():
+    core = Path(__file__).parents[1] / "app" / "core"
+    assert not [file for file in core.glob("*.py") if "features" in file.read_text(encoding="utf-8")]

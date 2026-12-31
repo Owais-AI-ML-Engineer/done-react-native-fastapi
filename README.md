@@ -26,7 +26,7 @@ flowchart LR
         core["core<br/>config, database, security, middleware"] --> users & tasks & reminders & ai
         tasks --> users
         tasks --> reminders
-        ai
+        ai --> tasks & reminders
     end
     users & tasks & reminders --> db[(PostgreSQL)]
     ai --> gemini["Gemini API"]
@@ -47,7 +47,12 @@ backend/app/
 
 In a feature, `router.py` handles requests, `schemas.py` checks data, `service.py` has the rules,
 `repository.py` talks to the database and `models.py` describes its tables. Features use only the
-`service.py` of each other, so one of them could later become a server of its own.
+`service.py` and `schemas.py` of each other, never the tables, so one of them could later become a server
+of its own. A test checks this.
+
+**Who does what:** `backend/` has accounts, the database, sync, encryption and every call to Gemini.
+`mobile/` has the screens, and what must also work without internet: a copy of the tasks on the phone,
+the microphone, and the ringing of reminders. It talks to the backend only through `src/logic/api.ts`.
 
 **Sync:** the phone sends only what changed and gets only what is new since its last visit. Of two
 changes to the same task, the newest wins. Deleted tasks are remembered, so that they don't come back.
@@ -67,6 +72,8 @@ Without Docker you need Python 3.11 and PostgreSQL. In `backend/`:
     .venv/Scripts/pip install -r requirements.txt
     .venv/Scripts/python -m alembic upgrade head
     .venv/Scripts/python -m uvicorn app.main:create_app --factory --port 8000
+
+On Windows, `backend/start-backend.cmd` does this with a database of its own, for a phone connected with adb.
 
 All requests can be tried at `http://localhost:8000/docs`. The tests need an empty database:
 
