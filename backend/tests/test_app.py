@@ -1,0 +1,32 @@
+import httpx
+from fastapi.testclient import TestClient
+
+from app.main import create_app
+
+
+def test_health(api):
+    assert api.get("/health").json() == {"status": "ok"}
+
+
+def test_every_feature_needs_a_login(api):
+    calls = [("POST", "/tasks/sync"), ("GET", "/reminders?now=2027-01-01T00:00"), ("DELETE", "/users/me"),
+             ("GET", "/users/me/api-keys"), ("PUT", "/users/me/api-keys")]
+    for method, path in calls:
+        for headers in ({}, {"Authorization": "Bearer nonsense"}):
+            assert api.request(method, path, json={}, headers=headers).status_code == 401, path
+
+
+def test_invalid_input_is_not_repeated(api):
+    reply = api.post("/auth/login", json={"password": "topsecret"})
+    assert reply.status_code == 422 and "topsecret" not in reply.text
+
+
+def test_a_huge_request_is_refused(api):
+    assert api.post("/ai/tasks", content=b"x", headers={"Content-Length": "99999999"}).status_code == 413
+
+
+def test_without_database_the_app_gets_a_readable_answer(settings):
+    settings.database_url = "postgresql+psycopg://done@127.0.0.1:1/none_test"
+    with TestClient(create_app(settings, httpx.MockTransport(lambda r: None))) as client:
+        reply = client.get("/health")
+    assert (reply.status_code, reply.json()["code"]) == (503, "unavailable")
