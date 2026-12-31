@@ -7,13 +7,22 @@ Done is a voice to-do app for Android. You speak in any language, Gemini writes 
 
 **I built the backend with Python and FastAPI**, as a modular monolith with PostgreSQL. The app is made with React Native.
 
-[Architecture](#architecture) · [Why modular](#why-a-modular-monolith) · [How it works](#how-it-works) · [Tools and reasons](#tools-and-reasons) · [Use it](#use-it-in-this-order)
+<br>
+
+[Architecture](#architecture) &nbsp;·&nbsp; [Why modular](#why-a-modular-monolith) &nbsp;·&nbsp; [How it works](#how-it-works) &nbsp;·&nbsp; [Tools and reasons](#tools-and-reasons) &nbsp;·&nbsp; [Use it](#use-it-in-this-order)
+
+<br>
 
 <p align="center">
-  <img src="docs/images/app-tasks.png" width="30%" alt="Tasks for today">
-  <img src="docs/images/app-create.png" width="30%" alt="Checking a new task before it is saved">
-  <img src="docs/images/app-dashboard.png" width="30%" alt="Dashboard with the priority matrix">
+  <img src="docs/images/app-tasks.png" width="28%" alt="Tasks for today">
+  &nbsp;&nbsp;&nbsp;&nbsp;
+  <img src="docs/images/app-create.png" width="28%" alt="Checking a new task before it is saved">
+  &nbsp;&nbsp;&nbsp;&nbsp;
+  <img src="docs/images/app-dashboard.png" width="28%" alt="Dashboard with the priority matrix">
 </p>
+
+<br>
+<br>
 
 ## Architecture
 
@@ -26,6 +35,9 @@ Each feature has its own colour, here and in the next picture. An arrow inside t
 
 The phone never talks to the database or to Gemini. Every request goes through the backend, which checks who is asking and what was sent.
 
+<br>
+<br>
+
 ## Why a modular monolith
 
 <picture>
@@ -36,9 +48,17 @@ The phone never talks to the database or to Gemini. Every request goes through t
 I wanted clear borders between the features without having to run many servers.
 
 - **One program to run.** One developer can deploy, log and debug it.
+
 - **One transaction.** A task and its reminder are saved together, or not at all.
+
 - **Real borders.** A feature may use only the `service.py` and `schemas.py` of another, never its tables. [A test](backend/tests/test_app.py) fails if somebody breaks this rule.
+
 - **Room to grow.** If one feature needs more power one day, it can move to a server of its own.
+
+<br>
+
+<details>
+<summary>The folders</summary>
 
 ```
 backend/app/
@@ -51,6 +71,11 @@ backend/app/
     └── ai/            speech and text to tasks (no tables)
 ```
 
+</details>
+
+<br>
+<br>
+
 ## How it works
 
 ### 1. A request passes five stations
@@ -62,6 +87,8 @@ backend/app/
 
 Each file has one job, so a rule can change without touching the SQL, and the other way round. `ai` has no tables: it goes from the schema to Gemini.
 
+<br>
+
 ### 2. Gemini fills in a form
 
 Gemini has to answer with a fixed JSON schema, and the backend checks that answer again. If a model is busy or its answer can't be used, the next one is tried. Each key and model gets **at most one try**, so there are no endless retries.
@@ -71,6 +98,8 @@ Gemini has to answer with a fixed JSON schema, and the backend checks that answe
   <img alt="Key 1: the first model is busy, the second one answers, the rest is not needed" src="docs/images/fallback-light.svg" width="100%">
 </picture>
 
+<br>
+
 ### 3. Phones stay in sync
 
 The app works offline and sends its changes later. The backend gives every change a number, so a phone gets only what is new to it. If two phones change the same task, the newest change wins.
@@ -79,6 +108,8 @@ The app works offline and sends its changes later. The backend gives every chang
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/sync-dark.svg">
   <img alt="Three steps: all are at 7, phone 1 and the server move to 8, phone 2 asks and moves to 8" src="docs/images/sync-light.svg" width="100%">
 </picture>
+
+<br>
 
 ### 4. Everything belongs to one user
 
@@ -94,26 +125,46 @@ erDiagram
 
 Deleting an account deletes all of its rows.
 
+<br>
+<br>
+
 ## Tools and reasons
 
 | What | Tool | Why I chose it |
 | :--- | :--- | :--- |
 | Language | **Python 3.11** | The main language for AI work, and quick to read |
 | API | **FastAPI**, REST with JSON | Waits for Gemini without blocking others, checks input by itself, and writes its own documentation |
-| Checking data | **Pydantic** | Wrong input is refused before it reaches a rule or a table |
 | Database | **PostgreSQL** | Tasks, users and reminders are related. It has transactions, row locks for sync, and "insert or update if newer" in one step |
-| Database access | **SQLAlchemy 2** | Tables as typed Python classes, and values never become part of the SQL text |
-| Database changes | **Alembic** | Every change of the tables is a file with a version |
 | AI | **Gemini API** with **httpx** | Understands speech and mixed languages in one call, and answers in a fixed form |
+| App | **React Native**, Expo, TypeScript | The app part of the project, with a small Kotlin module for Android |
+
+<br>
+
+**Security**
+
+| What | Tool | Why I chose it |
+| :--- | :--- | :--- |
 | Passwords | **Argon2** | Slow to guess, and can't be turned back |
 | Login | **JWT** and refresh tokens | A short pass for one hour, and a long one that is replaced at every use |
 | Saved API keys | **Fernet** encryption | The database alone can't reveal them |
-| Tests | **pytest**, GitHub Actions | 72 backend and 43 app tests run on every push, against a real PostgreSQL |
-| Packaging | **Docker Compose** | Server and database start with one command |
-| App | **React Native**, Expo, TypeScript | The app part of the project, with a small Kotlin module for Android |
+
+<br>
 
 <details>
-<summary><b>All API requests</b></summary>
+<summary>More tools: data checks, database access, tests, Docker</summary>
+
+| What | Tool | Why I chose it |
+| :--- | :--- | :--- |
+| Checking data | **Pydantic** | Wrong input is refused before it reaches a rule or a table |
+| Database access | **SQLAlchemy 2** | Tables as typed Python classes, and values never become part of the SQL text |
+| Database changes | **Alembic** | Every change of the tables is a file with a version |
+| Tests | **pytest**, GitHub Actions | 72 backend and 43 app tests run on every push, against a real PostgreSQL |
+| Packaging | **Docker Compose** | Server and database start with one command |
+
+</details>
+
+<details>
+<summary>All API requests</summary>
 
 | Request | What it does | Login |
 | :--- | :--- | :---: |
@@ -129,6 +180,9 @@ Deleting an account deletes all of its rows.
 | `GET /health` | Is the server working? | |
 
 </details>
+
+<br>
+<br>
 
 ## Use it, in this order
 
@@ -163,6 +217,8 @@ The tests need an empty database:
 
 </details>
 
+<br>
+
 ### 2. Build the app
 
 You need Node 24, Java 17 and the Android SDK. In `mobile/`, copy `.env.example` to `.env`, and then:
@@ -182,18 +238,24 @@ You need Node 24, Java 17 and the Android SDK. In `mobile/`, copy `.env.example`
 
 </details>
 
+<br>
+
 ### 3. Add a Gemini key
 
 It is free at [Google AI Studio](https://aistudio.google.com/apikey). Enter it in the app under **Settings**.
+
+<br>
 
 ### 4. Speak
 
 Tap the microphone and say what you have to do: "Buy milk, call Dad, and remind me to pay the phone bill tomorrow at 9". One request can become several tasks.
 
+<br>
+
 ### 5. Confirm
 
 Check the task and save it. Slide it to the right when it's done, and pull the list down to search.
 
----
+<br>
 
 The pictures are drawn by [`docs/pictures.py`](docs/pictures.py).

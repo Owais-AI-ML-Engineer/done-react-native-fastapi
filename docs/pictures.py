@@ -5,6 +5,7 @@ In the two pictures of the architecture, each feature of the backend has its own
 
 from pathlib import Path
 
+AIR = 28  # Above and below every picture
 OUT = Path(__file__).parent / "images"
 THEMES = {
     "dark": dict(ink="#f0f3f6", soft="#b3bcc6", line="#6e7883", frame="#151a21", grey="#21262d", users="#3b2a4d",
@@ -37,34 +38,34 @@ def arrow(path, both=False, kind="go"):
 
 
 def hero():
-    say = [(0, 150, "grey", "Remind me to"), (154, 150, "tasks", "wash my bike"), (308, 172, "reminders", "on Sunday at 3")]
-    form = [(0, "tasks", "title", "Wash Bike"), (294, "ai", "group", "Bike"), (588, "reminders", "remind", "Sunday 15:00")]
-    out = text(0, 48, "Done", "h", "start") + text(0, 82, "Say it, and it becomes a task.", "p", "start")
-    out += text(0, 134, "You say", "s", "start") + text(0, 246, "The backend answers", "s", "start")
+    say = [(0, 150, "grey", "Remind me to"), (158, 150, "tasks", "wash my bike"), (316, 172, "reminders", "on Sunday at 3")]
+    form = [(0, "tasks", "title", "Wash Bike"), (300, "ai", "group", "Bike"), (600, "reminders", "remind", "Sunday 15:00")]
+    out = text(0, 46, "Done", "h", "start") + text(0, 86, "Say it, and it becomes a task.", "p", "start")
+    out += text(0, 168, "You say", "s", "start") + text(0, 324, "The backend answers", "s", "start")
     for x, w, fill, words in say:
-        out += rect(x, 146, w, 46, fill, 5) + text(x + w / 2, 175, words, "t")
+        out += rect(x, 184, w, 52, fill, 6) + text(x + w / 2, 216, words, "t")
     # The label stands left of the lines.
-    for start, end in ((200, 160), (258, 430), (394, 724)):
-        out += arrow(f"M{start},198C{start},236 {end},214 {end},254", kind="go flow")
+    for start, end in ((204, 170), (262, 430), (402, 730)):
+        out += arrow(f"M{start},246C{start},292 {end},280 {end},330", kind="go flow")
     for x, fill, name, value in form:
-        out += rect(x, 262, 272, 74, fill, 5) + text(x + 18, 289, name, "m", "start") + text(x + 18, 318, value, "v", "start")
-    return 340, out
+        out += rect(x, 342, 260, 88, fill, 6) + text(x + 22, 374, name, "m", "start") + text(x + 22, 406, value, "v", "start")
+    return 430, out
 
 
 def architecture():
-    out = rect(222, 0, 396, 400, "frame", 14) + text(420, 30, "One FastAPI server")
-    out += block(0, 120, 146, 150, "grey", "Phone app", "React Native", "works offline")
-    out += block(242, 50, 156, 90, "users", "users", "login, sessions, keys")
-    out += block(442, 50, 156, 90, "tasks", "tasks", "save and sync")
-    out += block(242, 192, 156, 90, "ai", "ai", "words to tasks")
-    out += block(442, 192, 156, 90, "reminders", "reminders", "when to ring")
-    out += block(242, 318, 356, 62, "grey", "core", "settings, database, security, errors")
-    out += block(704, 45, 156, 100, "data", "PostgreSQL", "one database")
-    out += block(704, 187, 156, 100, "grey", "Gemini API", "understands speech")
-    out += arrow("M152,195H214", True) + text(184, 184, "JSON", "m")
-    out += arrow("M436,95H405") + arrow("M520,146V185", True) + arrow("M404,237H435") + arrow("M401,188L437,146")
-    out += arrow("M624,95H696", True) + arrow("M624,237H696", True)
-    return 400, out
+    out = rect(212, 0, 436, 500, "frame", 16) + text(430, 40, "One FastAPI server")
+    out += block(0, 165, 136, 150, "grey", "Phone app", "React Native", "works offline")
+    out += block(240, 72, 164, 104, "users", "users", "login, sessions, keys")
+    out += block(456, 72, 164, 104, "tasks", "tasks", "save and sync")
+    out += block(240, 236, 164, 104, "ai", "ai", "words to tasks")
+    out += block(456, 236, 164, 104, "reminders", "reminders", "when to ring")
+    out += block(240, 396, 380, 76, "grey", "core", "settings, database, security, errors")
+    out += block(724, 72, 136, 104, "data", "PostgreSQL", "one database")
+    out += block(724, 236, 136, 104, "grey", "Gemini API", "the AI model")
+    out += arrow("M144,240H204", True) + text(174, 226, "JSON", "m")
+    out += arrow("M448,124H412") + arrow("M538,184V228", True) + arrow("M412,288H448") + arrow("M410,230L450,182")
+    out += arrow("M656,124H716", True) + arrow("M656,288H716", True)
+    return 500, out
 
 
 def modular():
@@ -113,30 +114,30 @@ def request_path():
 def fallback():
     models = ["3.5 Flash-Lite", "3.6 Flash", "3.1 Flash-Lite"]
     cells = [[("busy", "data"), ("answers", "reminders"), ("not needed", "grey")], [("not needed", "grey")] * 3]
-    out = "".join(text(166 + i * 152, 18, m, "s") for i, m in enumerate(models))
+    out = "".join(text(172 + i * 164, 16, m, "s") for i, m in enumerate(models))
     for r, row in enumerate(cells):
-        out += text(0, 62 + r * 70, f"Key {r + 1}", "b", "start")
+        out += text(0, 72 + r * 84, f"Key {r + 1}", "b", "start")
         for i, (words, fill) in enumerate(row):
-            out += rect(94 + i * 152, 32 + r * 70, 144, 54, fill, 6) + text(166 + i * 152, 65 + r * 70, words, "p2" if fill != "grey" else "s")
-    for i, (number, what) in enumerate([("10 s", "for one try"), ("40 s", "then no new try starts"), ("60 s", "pause for a busy model")]):
-        out += text(596, 42 + i * 52, number, "v", "start") + text(668, 41 + i * 52, what, "s", "start")
-    return 160, out
+            out += rect(98 + i * 164, 36 + r * 84, 148, 62, fill, 6) + text(172 + i * 164, 72 + r * 84, words, "p2" if fill != "grey" else "s")
+    for i, (number, what) in enumerate([("10 s", "for one try"), ("40 s", "then no new try"), ("60 s", "pause if busy")]):
+        out += text(652, 54 + i * 60, number, "v", "start") + text(724, 53 + i * 60, what, "s", "start")
+    return 182, out
 
 
 def sync():
     out = ""
-    panels = [("1. All the same", 7, 7, 7, ""), ("2. A task is finished on phone 1", 8, 8, 7, "M52,56C58,36 74,33 92,33"),
-              ("3. Phone 2 asks: what is new after 7?", 8, 8, 8, "M178,33C196,33 212,36 218,56")]
+    panels = [("1. All the same", 7, 7, 7, ""), ("2. Phone 1 finishes a task", 8, 8, 7, "M52,56C58,36 74,33 92,33"),
+              ("3. Phone 2 asks for the news", 8, 8, 8, "M178,33C196,33 212,36 218,56")]
     for i, (title, a, s, b, way) in enumerate(panels):
         fill = [("tasks" if n == 8 else "grey") for n in (a, s, b)]
-        part = rect(0, 0, 270, 214, "frame", 14)
+        part = rect(0, 0, 260, 264, "frame", 14) + '<g transform="translate(-5,18)">'
         part += rect(26, 64, 52, 82, fill[0], 9) + text(52, 113, a, "v")
         part += rect(100, 14, 70, 62, fill[1], 9) + text(135, 53, s, "v")
         part += rect(192, 64, 52, 82, fill[2], 9) + text(218, 113, b, "v")
         part += text(52, 166, "phone 1", "s") + text(135, 96, "server", "s") + text(218, 166, "phone 2", "s")
-        part += text(135, 198, title, "c") + (arrow(way) if way else "")
-        out += f'<g transform="translate({i * 295},0)">{part}</g>'
-    return 214, out
+        part += (arrow(way) if way else "") + "</g>" + text(130, 230, title, "c")
+        out += f'<g transform="translate({i * 300},0)">{part}</g>'
+    return 264, out
 
 
 def steps():
@@ -167,7 +168,7 @@ text{{fill:{c['ink']};font:15px {SANS}}}
 @keyframes walk{{0%,6%{{transform:translateX(48px)}}22%,28%{{transform:translateX(225px)}}44%,50%{{transform:translateX(403px)}}66%,72%{{transform:translateX(580px)}}88%,100%{{transform:translateX(758px)}}}}
 @media(prefers-reduced-motion:reduce){{*{{animation:none!important}}}}"""
         tip = f'<defs><marker id="tip" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1,1L9,5L1,9" fill="none" stroke="{c["line"]}" stroke-width="1.8"/></marker></defs>'
-        svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 {height}" role="img" aria-label="{alt}">'
+        svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 {-AIR} 860 {height + 2 * AIR}" role="img" aria-label="{alt}">'
                f"<style>{style}\n</style>{tip}{body}</svg>\n")
         (OUT / f"{name}-{theme}.svg").write_text(svg, encoding="utf-8", newline="\n")
 
