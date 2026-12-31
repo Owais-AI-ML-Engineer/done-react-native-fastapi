@@ -212,6 +212,14 @@ export function sameTask(parsed: ParsedTask, open: Task[]): Task | undefined {
   return open.find((t) => wordsOf(t.title) === words && (parsed.repeat === 'NEVER' || parsed.repeat === t.repeat));
 }
 
+/** The tasks with all the words of [search] in their title, description or group. */
+export function matching(tasks: Task[], search: string): Task[] {
+  const words = search.trim().toLowerCase().split(/\s+/);
+  return tasks
+    .filter((t) => words.every((word) => [t.title, t.description, t.group].some((text) => text.toLowerCase().includes(word))))
+    .sort(byCategory);
+}
+
 export const NO_GROUP = 'No group';
 
 /** The groups in use, so that every topic keeps one name. */

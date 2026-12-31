@@ -8,7 +8,7 @@ import { Icon } from './icons.tsx';
 import { PhotoEditor, readPicture, type Picture } from './PhotoEditor.tsx';
 import { useColors } from './theme.ts';
 
-const HELP = 'https://github.com/Owais-Ml-Dev/done-app/issues';
+const HELP = 'https://github.com/Owais-AI-ML-Engineer/done-app/issues';
 
 export function Avatar({ photo, size }: { photo: string | null; size: number }) {
   const colors = useColors();

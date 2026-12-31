@@ -12,6 +12,7 @@ how often it repeats and when to remind you. You only confirm it.
 - Routine (every day, every week, or on a weekday) and one-off tasks, never mixed
 - Reminders with "Complete" and "In 1 hour"
 - Slide a task to the right to complete it, with undo
+- A search that appears when the list is pulled down
 - Groups, a priority matrix, a dashboard, and a history calendar for every routine
 - Works offline: changes are synced later, and recordings wait until there is internet
 - Several accounts, each with its own tasks, API keys, name and photo

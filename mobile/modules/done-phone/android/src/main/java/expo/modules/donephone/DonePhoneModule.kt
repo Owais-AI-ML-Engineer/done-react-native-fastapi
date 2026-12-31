@@ -30,6 +30,11 @@ class DonePhoneModule : Module() {
         Name("DonePhone")
         Events("onProgress", "onOpened")
 
+        View(PullView::class) {
+            Events("onPull", "onLetGo")
+            Prop("active") { view: PullView, active: Boolean -> view.active = active }
+        }
+
         /** Shows Google's own account chooser. */
         AsyncFunction("chooseGoogleAccount") Coroutine { clientId: String, nonceHash: String ->
             val activity = appContext.throwingActivity

@@ -14,7 +14,7 @@ import { parseSpeech } from './logic/speechParser.ts';
 import type { Period } from './logic/stats.ts';
 import { allUnsent, nextBatch, NO_DATA, received } from './logic/sync.ts';
 import {
-  addPoints, CATEGORY_LABEL, countOf, edited, EMPTY, erased, groupsOf, historyOf, isWaiting, linesOf, NO_GROUP, sameTask,
+  addPoints, CATEGORY_LABEL, countOf, edited, EMPTY, erased, groupsOf, historyOf, isWaiting, linesOf, matching, NO_GROUP, sameTask,
   skipped, taskFrom, toggled, togglePoint, type Category, type ParsedTask, type Task,
 } from './logic/tasks.ts';
 import { planReminders, startReminders } from './reminders.ts';
@@ -30,9 +30,10 @@ import { Icon, type IconName } from './ui/icons.tsx';
 import { AccountCard, AccountChooser, LoginScreen } from './ui/Login.tsx';
 import { Pager } from './ui/Pager.tsx';
 import { Avatar, ProfileScreen } from './ui/Profile.tsx';
+import { Searchable, Sliding } from './ui/Search.tsx';
 import { SettingsScreen } from './ui/Settings.tsx';
 import { AddToSheet, ManySheet, ReminderSheet, SameTaskSheet, TaskSheet } from './ui/Sheets.tsx';
-import { CategoryTasks, CompletedTasks, Groups, GroupTasks, OpenTasks, type TaskActions } from './ui/TaskLists.tsx';
+import { CategoryTasks, CompletedTasks, FoundTasks, Groups, GroupTasks, OpenTasks, type TaskActions } from './ui/TaskLists.tsx';
 import { CARD_RADIUS, COLORS, ColorsContext, TextContext, useColors } from './ui/theme.ts';
 import { UpdateCard, UpdateScreen, useUpdater } from './ui/Update.tsx';
 import { WelcomeScreen } from './ui/Welcome.tsx';
@@ -137,6 +138,7 @@ function Main({ settings, onSettings, onAccountChange }: {
   const [period, setPeriod] = useState<Period>('week');
   const [category, setCategory] = useState<Category | null>(null); // The matrix card opened from the dashboard
   const [group, setGroup] = useState<string | null>(null); // The group opened; empty for tasks without a group
+  const [search, setSearch] = useState<string | null>(null); // On the Tasks page; null while the search is hidden
   const inside = category !== null || group !== null;
   // Which part of the Tasks page or a group is shown; starts with the routine while some of it is left.
   const [routine, setRoutine] = useState(() => open.some((task) => task.repeat !== 'NEVER' && !isWaiting(task, today())));
@@ -530,6 +532,7 @@ function Main({ settings, onSettings, onAccountChange }: {
   function goTo(next: number) {
     setTab(next);
     goBack();
+    setSearch(null);
     stopSelecting();
   }
 
@@ -539,7 +542,8 @@ function Main({ settings, onSettings, onAccountChange }: {
     const start = DonePhone.takeStart();
     if (!start || showWelcome || showLogin || voice !== 'idle') return;
     setPages([]);
-    if (tab !== TASKS && tab !== GROUPS) goTo(TASKS);
+    setSearch(null);
+    if (tab !== TASKS) goTo(TASKS);
     // The screen has to be there first.
     setTimeout(() => (start === 'speak' ? speak() : input.current?.focus()), 400);
   };
@@ -550,6 +554,7 @@ function Main({ settings, onSettings, onAccountChange }: {
   }, []);
 
   useBack(goBack, inside && !covered);
+  useBack(() => setSearch(null), search !== null && !covered);
   useBack(stopSelecting, selected.length > 0 && !covered);
 
   if (showWelcome) {
@@ -609,7 +614,15 @@ function Main({ settings, onSettings, onAccountChange }: {
   };
 
   const show = (index: number) => {
-    if (index === TASKS) return <OpenTasks open={open} actions={actions} {...parts} />;
+    if (index === TASKS) {
+      return (
+        <Searchable search={search} onSearch={setSearch}>
+          {search?.trim()
+            ? <FoundTasks found={matching(open, search)} actions={actions} />
+            : <OpenTasks open={open} actions={actions} {...parts} />}
+        </Searchable>
+      );
+    }
     if (index === GROUPS) {
       return group === null
         ? <Groups open={open} onGroup={setGroup} />
@@ -705,29 +718,29 @@ function Main({ settings, onSettings, onAccountChange }: {
           {newVersion && (
             <View style={{ paddingHorizontal: 16, paddingTop: 8 }}><UpdateCard version={newVersion} updater={updater} /></View>
           )}
-          {waiting.length > 0 && (tab === TASKS || tab === GROUPS) && (
+          {waiting.length > 0 && tab === TASKS && search === null && (
             <WaitingCard
               count={waiting.length} onTry={() => voice === 'idle' && sendWaiting()}
               onDelete={() => voice === 'idle' && setQuestion('recordings')}
             />
           )}
-          {/* A swipe changes the page, except inside a group or while tasks are being selected. */}
-          <Pager page={tab} count={TABS.length} enabled={!inside && selected.length === 0} onPage={setTab} show={show} />
+          {/* A swipe changes the page, except inside a group, during a search or while tasks are being selected. */}
+          <Pager page={tab} count={TABS.length} enabled={!inside && search === null && selected.length === 0} onPage={setTab} show={show} />
           {message && <Snackbar message={message} onClose={() => setMessage(null)} />}
         </View>
         <View style={{ paddingBottom: keyboard || insets.bottom }}>
-          {/* Tasks are added on Tasks and Groups; a running recording can always be stopped. */}
-          {(tab === TASKS || tab === GROUPS || voice !== 'idle') && (
+          {/* Tasks are added on Tasks; a running recording can always be stopped. */}
+          <Sliding visible={(tab === TASKS && search === null) || voice !== 'idle'}>
             <Composer
               voice={voice} text={typed} onText={setTyped} input={input} level={recorder.level} onSpeak={speak} onDone={finishRecording}
-              onAdd={() => review([{ ...EMPTY, group: group ?? '' }])}
+              onAdd={() => review([EMPTY])}
               onSend={() => createFromText(typed.trim())}
               onCancel={() => {
                 recorder.stop();
                 setVoice('idle');
               }}
             />
-          )}
+          </Sliding>
           {keyboard === 0 && <BottomTabs current={tab} onChange={goTo} />}
         </View>
       </View>

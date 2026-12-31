@@ -1,4 +1,6 @@
-import { NativeModule, requireNativeModule } from 'expo';
+import { NativeModule, requireNativeModule, requireNativeView } from 'expo';
+import type { ComponentType } from 'react';
+import type { NativeSyntheticEvent, ViewProps } from 'react-native';
 
 declare class DonePhone extends NativeModule<{
   onProgress: (event: { percent: number }) => void;
@@ -11,5 +13,12 @@ declare class DonePhone extends NativeModule<{
   /** What was chosen in the menu of the app's icon, only once. */
   takeStart(): 'speak' | 'type' | null;
 }
+
+/** Tells how far, in dp, the list inside is pulled down when it is already at its top. */
+export const PullView: ComponentType<ViewProps & {
+  active: boolean;
+  onPull: (event: NativeSyntheticEvent<{ y: number }>) => void;
+  onLetGo: () => void;
+}> = requireNativeView('DonePhone');
 
 export default requireNativeModule<DonePhone>('DonePhone');

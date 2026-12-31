@@ -145,6 +145,10 @@ export function CategoryTasks({ open, category, actions }: { open: Task[]; categ
   );
 }
 
+export const FoundTasks = ({ found, actions }: { found: Task[]; actions: TaskActions }) => (
+  <TaskList sections={[{ tasks: found, showRepeat: true }]} actions={actions} empty="No tasks found." />
+);
+
 /** One tile for every group with open tasks; tasks without a group come last. */
 export function Groups({ open, onGroup }: { open: Task[]; onGroup: (group: string) => void }) {
   if (open.length === 0) return <Hint text="Your groups appear here when you add tasks." />;

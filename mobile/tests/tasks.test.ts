@@ -7,7 +7,7 @@ import { dayFromIso, timeOf } from '../src/logic/dates.ts';
 import { nextReminder, remindFor, remindLabels, upcoming } from '../src/logic/reminders.ts';
 import { allUnsent, mergeKeys, nextBatch, NO_DATA, received, withChanges } from '../src/logic/sync.ts';
 import {
-  addPoints, byGroup, dueFrom, edited, EMPTY, erased, groupNamed, historyOf, isWaiting, linesOf, progressOf, sameTask,
+  addPoints, byGroup, dueFrom, edited, EMPTY, erased, groupNamed, historyOf, isWaiting, linesOf, matching, progressOf, sameTask,
   skipped, toggled, togglePoint, type Repeat, type Task,
 } from '../src/logic/tasks.ts';
 
@@ -18,6 +18,16 @@ const noon = (day: number) => timeOf('2026-12-27T12:00') + (day - sunday) * 86_4
 const task = (repeat: Repeat = 'NEVER', more: Partial<Task> = {}): Task => ({
   id: 1, title: 'Clean Bike', description: '- Wash\n✓ Dry', category: 'IMPORTANT_URGENT', group: '', repeat,
   due_on: dueFrom(repeat, sunday), remind: '', completed_at: null, updated_at: 1, deleted: false, ...more,
+});
+
+test('a search finds words in the title, the description and the group', () => {
+  const tasks = [
+    task('NEVER', { id: 1, title: 'Buy Helmet', description: '- Size 58', group: 'Bike', category: 'NOT_IMPORTANT_NOT_URGENT' }),
+    task('NEVER', { id: 2 }),
+    task('NEVER', { id: 3, title: 'Water Plants', description: '', group: 'Home' }),
+  ];
+  const found = (search: string) => matching(tasks, search).map((t) => t.id);
+  assert.deepEqual([found('bike'), found(' size  BIKE '), found('plan'), found('bike plants')], [[2, 1], [1], [3], []]);
 });
 
 test('a one-off task is just completed', () =>
