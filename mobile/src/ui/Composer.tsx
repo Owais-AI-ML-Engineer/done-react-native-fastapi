@@ -1,14 +1,14 @@
-import { useEffect, useRef, type ComponentRef } from 'react';
+import { useEffect, useRef, useState, type ComponentRef, type RefObject } from 'react';
 import { ActivityIndicator, Keyboard, Pressable, TextInput, View } from 'react-native';
 
-import { Button, Dot, IconButton, Row, Txt } from './components.tsx';
+import { Button, IconButton, Row, Txt } from './components.tsx';
 import { Icon, type IconName } from './icons.tsx';
-import { TEXT, useColors } from './theme.ts';
+import { useColors, useText } from './theme.ts';
 
 export type Voice = 'idle' | 'recording' | 'working';
 
 /** The bar for adding tasks by typing or speaking. */
-export function Composer({ voice, text, onText, onAdd, onSend, onSpeak, onDone, onCancel }: {
+export function Composer({ voice, text, onText, onAdd, onSend, onSpeak, onDone, onCancel, level, input }: {
   voice: Voice;
   text: string;
   onText: (text: string) => void;
@@ -17,9 +17,12 @@ export function Composer({ voice, text, onText, onAdd, onSend, onSpeak, onDone, 
   onSpeak: () => void;
   onDone: () => void;
   onCancel: () => void;
+  /** How loud it is right now, from 0 to 1. */
+  level: () => number;
+  input: RefObject<ComponentRef<typeof TextInput> | null>;
 }) {
   const colors = useColors();
-  const input = useRef<ComponentRef<typeof TextInput>>(null);
+  const { fontSize, lineHeight } = useText('body');
   // Without this, the keyboard comes back by itself when a menu or window closes.
   useEffect(() => {
     const hidden = Keyboard.addListener('keyboardDidHide', () => input.current?.blur());
@@ -40,8 +43,8 @@ export function Composer({ voice, text, onText, onAdd, onSend, onSpeak, onDone, 
             cursorColor={colors.onSurface}
             selectionColor={colors.outline}
             style={{
-              ...TEXT.body, flex: 1, color: colors.onSurface, includeFontPadding: false, paddingVertical: 12,
-              paddingHorizontal: 0, maxHeight: 5 * TEXT.body.lineHeight + 24,
+              fontSize, lineHeight, flex: 1, color: colors.onSurface, includeFontPadding: false, paddingVertical: 12,
+              paddingHorizontal: 0, maxHeight: 5 * lineHeight + 24,
             }}
           />
           {text.trim() === '' ? (
@@ -52,12 +55,14 @@ export function Composer({ voice, text, onText, onAdd, onSend, onSpeak, onDone, 
         </>
       )}
       {voice === 'recording' && (
-        <>
-          <View style={{ paddingLeft: 16 }}><Dot color={colors.error} size={10} /></View>
-          <Txt style={{ flex: 1, paddingLeft: 12 }}>Listening…</Txt>
-          <Button kind="text" label="Cancel" onPress={onCancel} />
-          <RoundButton icon="check" label="Done speaking" onPress={onDone} />
-        </>
+        <View style={{ flex: 1 }}>
+          <Wave level={level} />
+          <Row>
+            <Txt color={colors.secondary} style={{ flex: 1, paddingLeft: 16 }}>Listening…</Txt>
+            <Button kind="text" label="Cancel" onPress={onCancel} />
+            <RoundButton icon="check" label="Done speaking" onPress={onDone} />
+          </Row>
+        </View>
       )}
       {voice === 'working' && (
         <>
@@ -65,6 +70,26 @@ export function Composer({ voice, text, onText, onAdd, onSend, onSpeak, onDone, 
           <ActivityIndicator color={colors.primary} size={24} style={{ padding: 12 }} />
         </>
       )}
+    </Row>
+  );
+}
+
+/** Moves with the voice, so that it is clear that Done hears it. */
+function Wave({ level }: { level: () => number }) {
+  const color = useColors().onSurface;
+  const [levels, setLevels] = useState<number[]>(Array(28).fill(0));
+  const latest = useRef(level);
+  latest.current = level;
+  useEffect(() => {
+    // The square root makes quiet speech visible as well.
+    const timer = setInterval(() => setLevels((old) => [...old.slice(1), Math.min(1, Math.sqrt(latest.current()))]), 70);
+    return () => clearInterval(timer);
+  }, []);
+  return (
+    <Row style={{ height: 80, gap: 4, justifyContent: 'center' }}>
+      {levels.map((loud, i) => (
+        <View key={i} style={{ width: 5, height: 6 + 58 * loud, borderRadius: 3, backgroundColor: color }} />
+      ))}
     </Row>
   );
 }

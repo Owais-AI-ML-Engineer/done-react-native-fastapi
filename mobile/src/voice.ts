@@ -7,6 +7,7 @@ const SPEECH: RecordingOptions = {
   extension: '.aac',
   sampleRate: 16_000,
   numberOfChannels: 1,
+  isMeteringEnabled: true,
   bitRate: 32_000,
   android: { outputFormat: 'aac_adts', audioEncoder: 'aac', audioSource: 'voice_recognition' },
   ios: { audioQuality: 32, linearPCMBitDepth: 16, linearPCMIsBigEndian: false, linearPCMIsFloat: false },
@@ -23,6 +24,9 @@ export function useRecorder() {
       await recorder.prepareToRecordAsync();
       recorder.record();
     },
+
+    /** How loud it is right now, from 0 to 1. */
+    level: () => 10 ** ((recorder.getStatus().metering ?? -160) / 20),
 
     /** Returns the recording as base64, or null if nothing was captured. The file is not kept. */
     async stop(): Promise<string | null> {

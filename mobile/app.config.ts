@@ -4,18 +4,21 @@ import type { ExpoConfig } from 'expo/config';
 const test = process.env.DONE_TEST === '1';
 
 const config: ExpoConfig = {
-  name: test ? 'Done Test' : 'Done',
-  slug: 'done',
-  version: process.env.DONE_VERSION ?? '2.0.0',
+  // Its own name and id, so that it never replaces the Kotlin app.
+  name: test ? 'Done React Test' : 'Done React',
+  slug: 'done-react',
+  version: process.env.DONE_VERSION ?? '2.9.0',
   orientation: 'default',
   icon: './assets/icon.png',
   userInterfaceStyle: 'automatic',
   backgroundColor: '#181818',
   platforms: ['android'],
   android: {
-    package: test ? 'app.donetasks.mobile.test' : 'app.donetasks.mobile',
-    versionCode: Number(process.env.DONE_VERSION_CODE ?? 10),
+    package: test ? 'app.donetasks.react.test' : 'app.donetasks.react',
+    versionCode: Number(process.env.DONE_VERSION_CODE ?? 1),
     allowBackup: false,
+    // Reminders come at the exact minute.
+    permissions: ['android.permission.USE_EXACT_ALARM', 'android.permission.SCHEDULE_EXACT_ALARM'],
     adaptiveIcon: {
       foregroundImage: './assets/icon-foreground.png',
       backgroundImage: './assets/icon-background.png',

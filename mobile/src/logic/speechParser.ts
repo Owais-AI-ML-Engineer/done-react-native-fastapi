@@ -1,4 +1,4 @@
-import { categoryOf, type Category, type ParsedTask } from './tasks.ts';
+import { categoryOf, EMPTY, type Category, type ParsedTask } from './tasks.ts';
 
 const NOT = String.raw`(?:(?:not|non|nor|neither)[\s-]*)`;
 const IMPORTANT = `(${NOT}|un)?important`;
@@ -32,14 +32,14 @@ export function parseSpeech(speech: string): ParsedTask {
   const beforeKeyword = keyword ? text.slice(0, keyword.index) : text;
   const title = tidy(tidy(beforeKeyword).replace(titleWord, ''));
   const description = keyword ? tidy(text.slice(keyword.index + keyword[0].length)) : '';
-  if (keyword && title) return { title, description, category };
+  if (keyword && title) return { ...EMPTY, title, description, category };
 
   // No "description" keyword (or no title before it): a normal sentence is just a title.
   const whole = title || description;
   const words = whole.split(' ');
   return words.length <= LONGEST_TITLE
-    ? { title: whole, description: '', category }
-    : { title: tidy(words.slice(0, LONGEST_TITLE).join(' ')), description: whole, category };
+    ? { ...EMPTY, title: whole, description: '', category }
+    : { ...EMPTY, title: tidy(words.slice(0, LONGEST_TITLE).join(' ')), description: whole, category };
 }
 
 function tidy(text: string): string {

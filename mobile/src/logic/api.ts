@@ -1,4 +1,6 @@
-import type { ParsedTask, Task } from './tasks.ts';
+import { localText } from './dates.ts';
+import { mergeKeys, type ApiKeys, type SyncReply } from './sync.ts';
+import { EMPTY, type ParsedTask, type Task } from './tasks.ts';
 
 const URL = process.env.EXPO_PUBLIC_API_URL ?? '';
 
@@ -42,7 +44,7 @@ async function call(method: string, path: string, body?: object, token?: string,
   }
 }
 
-type Session = { access_token: string; refresh_token: string; expires_in: number };
+type Session = { email: string; access_token: string; refresh_token: string; expires_in: number };
 
 /** One account's session. Its calls run one after another, because each refresh token works once. */
 export class Cloud {
@@ -57,6 +59,9 @@ export class Cloud {
     this.onRefreshToken = onRefreshToken;
   }
 
+  /** The address of the account, as the server writes it. */
+  email = '';
+
   /** False if the user must first enter the code sent to the email address. */
   signUp = (email: string, password: string) =>
     this.next(async () => {
@@ -65,52 +70,53 @@ export class Cloud {
       return session !== null;
     });
 
-  logIn = (email: string, password: string) =>
-    this.next(async () => this.start(await call('POST', '/auth/login', { email, password })));
+  logIn = (email: string, password: string) => this.open('/auth/login', { email, password });
 
   /** The nonce proves that Google made the token for this login. */
-  logInWithGoogle = (id_token: string, nonce: string) =>
-    this.next(async () => this.start(await call('POST', '/auth/google', { id_token, nonce })));
+  logInWithGoogle = (id_token: string, nonce: string) => this.open('/auth/google', { id_token, nonce });
 
-  confirmEmail = (email: string, code: string) => this.next(() => this.verify('signup', email, code));
-
-  resendConfirmation = (email: string) => this.next(() => call('POST', '/auth/resend', { email }));
-
-  /** The backend sends a code, but never tells whether the account exists. */
-  sendResetCode = (email: string) =>
-    this.next(async () => {
-      this.accessToken = '';
-      await call('POST', '/auth/recover', { email });
-    });
+  /** The password shows that the code is entered by the person who signed up. */
+  confirmEmail = (email: string, password: string, code: string) =>
+    this.open('/auth/confirm', { email, password, code });
 
   resetPassword = (email: string, code: string, password: string) =>
-    this.next(async () => {
-      // The code works once, so it isn't sent again if only the new password was refused.
-      if (!this.accessToken) await this.verify('recovery', email, code);
-      await call('PUT', '/auth/password', { password }, this.accessToken);
-    });
+    this.open('/auth/reset', { email, code, password });
+
+  /** The server sends a code, but never tells whether the account exists. */
+  sendCode = (email: string, purpose: 'signup' | 'recovery') =>
+    this.next(() => call('POST', '/auth/code', { email, purpose }));
 
   /** Ends the session on this phone, even when the server can't be reached. */
   logOut = () =>
     this.next(async () => {
-      try {
-        if (this.refreshToken) await call('POST', '/auth/logout', undefined, await this.token());
-      } catch {}
+      const refresh_token = this.refreshToken;
       this.end();
+      if (refresh_token) await call('POST', '/auth/logout', { refresh_token }).catch(() => {});
     });
 
   /** Deletes the account and all its tasks for good. */
   deleteAccount = () =>
     this.next(async () => {
-      await this.withToken((token) => call('DELETE', '/account', undefined, token));
+      await this.withToken((token) => call('DELETE', '/users/me', undefined, token));
       this.end();
     });
 
-  /** Saves what the server lacks and returns everything it has. */
-  sync = (tasks: Task[]): Promise<Task[]> =>
+  /** Sends changed tasks and returns what else changed since the last cursor. */
+  sync = (cursor: number, tasks: Task[]): Promise<SyncReply> =>
+    this.next(() => this.withToken((token) => call('POST', '/tasks/sync', { cursor, tasks }, token)));
+
+  /** Combines the API keys of this phone with those online, which are stored encrypted. */
+  syncKeys = (local: ApiKeys, now = Date.now()): Promise<ApiKeys> =>
     this.next(() =>
-      this.withToken(async (token) => (await call('POST', '/tasks/sync', { tasks }, token)).tasks),
+      this.withToken(async (token) => {
+        const { saved } = await call('GET', '/users/me/api-keys', undefined, token);
+        const merged = mergeKeys(local, saved, now);
+        if (merged.changed_at > (saved?.changed_at ?? 0)) await call('PUT', '/users/me/api-keys', merged, token);
+        return merged;
+      }),
     );
+
+  private open = (path: string, body: object) => this.next(async () => this.start(await call('POST', path, body)));
 
   private next<T>(work: () => Promise<T>): Promise<T> {
     const result = this.last.then(work, work);
@@ -139,11 +145,8 @@ export class Cloud {
     return this.accessToken;
   }
 
-  private async verify(type: string, email: string, token: string) {
-    this.start(await call('POST', '/auth/verify', { type, email, token }));
-  }
-
   private start(session: Session) {
+    this.email = session.email;
     this.accessToken = session.access_token;
     // Renewed a minute early, so it can't run out during a request.
     this.expiresAt = Date.now() + (session.expires_in - 60) * 1000;
@@ -166,11 +169,23 @@ export const MODELS = ['gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-3.1-
 
 export type AiOptions = { model: string | null; accurate: boolean };
 
-/** Input is typed text, or a recording as base64. */
-export const createTask = (
-  keys: string[], input: { text: string } | { audio: string }, options: AiOptions,
-): Promise<ParsedTask> =>
-  call('POST', '/ai/task', { keys, ...input, ...options }, undefined, 60_000);
+type AiReply = { tasks: Omit<ParsedTask, 'heard'>[]; heard: string; requests: number; tokens: number };
+
+/**
+ * Input is typed text, or a recording as base64. "Tomorrow" counts from [saidAt], existing [groups]
+ * are used again if they fit, and a task may belong to one of the [open] ones.
+ */
+export async function createTasks(
+  keys: string[], input: { text: string } | { audio: string }, options: AiOptions, groups: string[], open: Task[],
+  saidAt = Date.now(),
+): Promise<{ tasks: ParsedTask[]; requests: number; tokens: number }> {
+  const reply: AiReply = await call('POST', '/ai/tasks', {
+    keys, ...input, ...options, now: localText(saidAt), groups: groups.slice(0, 500),
+    open: open.slice(-5_000).map(({ id, title }) => ({ id, title })),
+  }, undefined, 90_000);
+  const tasks = reply.tasks.map((task) => ({ ...EMPTY, ...task, heard: reply.heard }));
+  return { tasks, requests: reply.requests, tokens: reply.tokens };
+}
 
 /** True or false if Gemini accepts or rejects the key, null if that can't be told right now. */
 export const isKeyValid = (key: string): Promise<boolean | null> =>

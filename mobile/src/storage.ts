@@ -1,8 +1,10 @@
 import * as SecureStore from 'expo-secure-store';
 import Storage from 'expo-sqlite/kv-store';
 
-import DonePhone from '../modules/done-phone';
 import { MODELS, type AiOptions } from './logic/api.ts';
+import { today } from './logic/dates.ts';
+import { addUsage, type Usage } from './logic/stats.ts';
+import { NO_DATA, withChanges, type ApiKeys, type Data } from './logic/sync.ts';
 import type { Task } from './logic/tasks.ts';
 import type { Theme } from './ui/theme.ts';
 
@@ -26,9 +28,23 @@ function writeSecret<T>(key: string, owner: string, value: T | null) {
   SecureStore.setItem(key, JSON.stringify(all));
 }
 
+/** Told when the tasks change, also from a reminder while the app is closed or in the background. */
+const listeners = new Set<(data: Data) => void>();
+
 export const taskStore = {
-  load: () => read<Task[]>('tasks', []),
-  save: (tasks: Task[]) => write('tasks', tasks),
+  load: () => read<Data>('tasks', NO_DATA),
+  save(data: Data) {
+    write('tasks', data);
+    listeners.forEach((tell) => tell(data));
+  },
+  /** Saves [changed] with the time of the change. */
+  change(changed: Task[]) {
+    taskStore.save(withChanges(taskStore.load(), changed, Date.now()));
+  },
+  onChange(tell: (data: Data) => void) {
+    listeners.add(tell);
+    return () => void listeners.delete(tell);
+  },
 };
 
 export const accountStore = {
@@ -45,6 +61,12 @@ export const accountStore = {
   },
   refreshToken: (email: string) => readSecret<string>('sessions')[email] ?? null,
   setRefreshToken: (email: string, token: string | null) => writeSecret('sessions', email, token),
+  get sawWelcome() {
+    return read('sawWelcome', false);
+  },
+  set sawWelcome(saw: boolean) {
+    write('sawWelcome', saw);
+  },
   get skippedLogin() {
     return read('skippedLogin', false);
   },
@@ -53,7 +75,10 @@ export const accountStore = {
   },
 };
 
-export type Settings = { theme: Theme; apiKeys: string[]; ai: AiOptions; phoneSpeech: boolean };
+export const NORMAL_TEXT = 13;
+export const TEXT_SIZES = [10, 18];
+
+export type Settings = { theme: Theme; textSize: number; apiKeys: ApiKeys; ai: AiOptions; phoneSpeech: boolean };
 
 type SavedSettings = Omit<Settings, 'apiKeys'>;
 
@@ -63,11 +88,11 @@ const ownerOf = (email: string | null) => email ?? '';
 export const settingsStore = {
   load(email: string | null): Settings {
     const saved = read<SavedSettings>('settings', {
-      theme: 'DARK', ai: { model: null, accurate: false }, phoneSpeech: false,
+      theme: 'DARK', textSize: NORMAL_TEXT, ai: { model: null, accurate: false }, phoneSpeech: false,
     });
     // A model that a later version no longer offers falls back to automatic.
     const model = MODELS.includes(saved.ai.model ?? '') ? saved.ai.model : null;
-    const apiKeys = readSecret<string[]>('apiKeys')[ownerOf(email)] ?? [];
+    const apiKeys = readSecret<ApiKeys>('apiKeys')[ownerOf(email)] ?? { keys: [], changed_at: 0 };
     return { ...saved, ai: { ...saved.ai, model }, apiKeys };
   },
   save({ apiKeys, ...rest }: Settings, email: string | null) {
@@ -94,50 +119,10 @@ export const notifiedVersion = {
   set: (version: string) => write('notifiedVersion', version),
 };
 
-/** Takes over everything that Done 1.x saved, once. The old copy is removed only after that worked. */
-export function moveFromOldApp() {
-  const old = DonePhone.readOldApp();
-  if (!old) return;
-  const { account, tasks, settings, profile, updates } = old;
-
-  if (tasks.tasks) {
-    taskStore.save(
-      JSON.parse(tasks.tasks).map((t: any): Task => ({
-        id: t.id,
-        title: t.title,
-        description: t.description,
-        category: t.category,
-        completed_at: t.completedAt ?? null,
-        updated_at: t.updatedAt ?? t.completedAt ?? t.id,
-        deleted: t.deleted ?? false,
-      })),
-    );
-  }
-
-  if (account.email) accountStore.email = account.email;
-  if (account.skippedLogin) accountStore.skippedLogin = true;
-  for (const [key, token] of Object.entries(account)) {
-    if (key.startsWith('refreshToken:') && token) accountStore.setRefreshToken(key.slice(13), token);
-  }
-
-  if (Object.keys(settings).length > 0) {
-    write('settings', {
-      theme: settings.theme ?? (settings.dark === false ? 'LIGHT' : 'DARK'),
-      ai: { model: settings.model ?? null, accurate: settings.accurate ?? false },
-      phoneSpeech: settings.phoneSpeech ?? false,
-    } satisfies SavedSettings);
-  }
-  for (const [key, keys] of Object.entries(settings)) {
-    if (key.startsWith('apiKeys') && keys) {
-      writeSecret('apiKeys', key.slice(8), keys.split('\n').filter((k: string) => k !== ''));
-    }
-  }
-
-  const emails = new Set(Object.keys(profile).map((key) => key.slice(key.indexOf(':') + 1)));
-  for (const email of emails) {
-    profileStore.save(email, { name: profile[`name:${email}`] ?? '', photo: profile[`photo:${email}`] ?? null });
-  }
-  if (updates.notified) notifiedVersion.set(updates.notified);
-
-  DonePhone.clearOldApp();
-}
+/** What Gemini was used for on this phone, separately for every account. */
+export const usageStore = {
+  load: (email: string | null) => read<Usage>(`usage:${ownerOf(email)}`, {}),
+  add: (email: string | null, requests: number, tokens: number) =>
+    write(`usage:${ownerOf(email)}`, addUsage(usageStore.load(email), today(), requests, tokens)),
+  delete: (email: string) => Storage.removeItemSync(`usage:${ownerOf(email)}`),
+};

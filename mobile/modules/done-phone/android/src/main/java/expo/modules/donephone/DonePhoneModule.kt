@@ -21,7 +21,7 @@ class DonePhoneModule : Module() {
 
     override fun definition() = ModuleDefinition {
         Name("DonePhone")
-        Events("onProgress")
+        Events("onProgress", "onOpened")
 
         /** Shows Google's own account chooser. */
         AsyncFunction("chooseGoogleAccount") Coroutine { clientId: String, nonceHash: String ->
@@ -48,7 +48,12 @@ class DonePhoneModule : Module() {
             }
         }
 
-        Function("readOldApp") { readOldApp(context) }
-        Function("clearOldApp") { clearOldApp(context) }
+        OnCreate { appContext.reactContext?.let(::addShortcuts) }
+        // The app asks with takeStart what was chosen in the menu of its icon.
+        OnNewIntent {
+            appContext.currentActivity?.intent = it
+            sendEvent("onOpened")
+        }
+        Function("takeStart") { takeStart(context, appContext.currentActivity?.intent) }
     }
 }

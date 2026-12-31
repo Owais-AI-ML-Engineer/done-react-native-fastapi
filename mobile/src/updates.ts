@@ -10,6 +10,9 @@ const RELEASES = process.env.EXPO_PUBLIC_RELEASES;
 const JOB = 'look-for-update';
 const NOTICE = 'update';
 
+/** Off unless a GitHub project with releases is set. */
+export const HAS_UPDATES = Boolean(RELEASES);
+
 export const VERSION = Constants.expoConfig!.version!;
 
 export type Release = { version: string; notes: string };
@@ -56,8 +59,6 @@ export async function startUpdateNotices() {
   await Notifications.setNotificationChannelAsync('updates', {
     name: 'App updates', importance: Notifications.AndroidImportance.DEFAULT,
   });
-  // Android shows this question by itself only until the user has answered it.
-  await Notifications.requestPermissionsAsync();
   await BackgroundTask.registerTaskAsync(JOB, { minimumInterval: 6 * 60 });
 }
 

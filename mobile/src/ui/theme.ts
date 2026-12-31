@@ -57,12 +57,24 @@ export const CATEGORY_COLOR: Record<Category, string> = {
   NOT_IMPORTANT_NOT_URGENT: '#8E8E8E',
 };
 
-/** The only text sizes used in the app, so that every screen matches. */
-export const TEXT = {
-  heading: { fontSize: 20, lineHeight: 26, fontWeight: '600' },
-  body: { fontSize: 14, lineHeight: 20 },
-  secondary: { fontSize: 12, lineHeight: 18 },
-  small: { fontSize: 11, lineHeight: 16 },
+/** The only text sizes used in the app, so that every screen matches. All grow with the main one. */
+const SIZES = {
+  title: { size: 22, line: 28, weight: '600' },
+  heading: { size: 19, line: 25, weight: '600' },
+  body: { size: 13, line: 19, weight: undefined },
+  secondary: { size: 11, line: 16, weight: undefined },
+  small: { size: 10, line: 14, weight: undefined },
 } as const;
+
+export type Kind = keyof typeof SIZES;
+
+export const textOf = (kind: Kind, main: number) => {
+  const { size, line, weight } = SIZES[kind];
+  return { fontSize: (size * main) / 13, lineHeight: (line * main) / 13, fontWeight: weight };
+};
+
+/** The size of the main text. */
+export const TextContext = createContext(13);
+export const useText = (kind: Kind) => textOf(kind, useContext(TextContext));
 
 export const CARD_RADIUS = 16;

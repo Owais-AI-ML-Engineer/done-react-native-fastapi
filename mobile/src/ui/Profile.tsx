@@ -1,15 +1,14 @@
-import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import * as ImagePicker from 'expo-image-picker';
 import { useState, type ReactNode } from 'react';
 import { Image, Linking, ToastAndroid, View } from 'react-native';
 
 import type { Profile } from '../storage.ts';
-import { Button, Card, CardTitle, Dialog, Field, Page, Row, Secondary } from './components.tsx';
-import { Icon, type IconName } from './icons.tsx';
+import { Button, Dialog, Field, LinkCard, Page, Row, Secondary } from './components.tsx';
+import { Icon } from './icons.tsx';
+import { PhotoEditor, readPicture, type Picture } from './PhotoEditor.tsx';
 import { useColors } from './theme.ts';
 
-const SUPPORT_EMAIL = process.env.EXPO_PUBLIC_SUPPORT_EMAIL;
-const PHOTO_SIZE = 384;
+const HELP = 'https://github.com/Owais-Ml-Dev/done-app/issues';
 
 export function Avatar({ photo, size }: { photo: string | null; size: number }) {
   const colors = useColors();
@@ -22,17 +21,6 @@ export function Avatar({ photo, size }: { photo: string | null; size: number }) 
   );
 }
 
-/** The middle of the picture as a small square. */
-async function readPhoto({ uri, width, height }: ImagePicker.ImagePickerAsset): Promise<string> {
-  const side = Math.min(width, height);
-  const image = await ImageManipulator.manipulate(uri)
-    .crop({ originX: (width - side) / 2, originY: (height - side) / 2, width: side, height: side })
-    .resize({ width: PHOTO_SIZE, height: PHOTO_SIZE })
-    .renderAsync();
-  const { base64 } = await image.saveAsync({ base64: true, compress: 0.9, format: SaveFormat.JPEG });
-  return base64!;
-}
-
 /** [profile] is null while nobody is logged in. */
 export function ProfileScreen({ profile, onChange, onBack, children }: {
   profile: Profile | null;
@@ -42,17 +30,30 @@ export function ProfileScreen({ profile, onChange, onBack, children }: {
 }) {
   const colors = useColors();
   const [name, setName] = useState<string | null>(null); // While it is being edited
+  const [picture, setPicture] = useState<Picture | null>(null); // A new photo
 
   async function choosePhoto() {
     const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'] });
     if (result.canceled) return;
     try {
-      onChange({ photo: await readPhoto(result.assets[0]) });
+      setPicture(await readPicture(result.assets[0]));
     } catch {
       ToastAndroid.show("This picture can't be opened.", ToastAndroid.LONG);
     }
   }
 
+  if (picture) {
+    return (
+      <PhotoEditor
+        picture={picture}
+        onCancel={() => setPicture(null)}
+        onSave={(photo) => {
+          setPicture(null);
+          onChange({ photo });
+        }}
+      />
+    );
+  }
   return (
     <Page title="Profile" onBack={onBack}>
       {profile && (
@@ -69,12 +70,8 @@ export function ProfileScreen({ profile, onChange, onBack, children }: {
         </>
       )}
       {children}
-      {SUPPORT_EMAIL && (
-        <>
-          <Secondary>Help and support</Secondary>
-          <LinkCard icon="help" title="Contact us" onPress={contactSupport} />
-        </>
-      )}
+      <Secondary>Help and support</Secondary>
+      <LinkCard icon="help" title="Ask for help" text="Opens our public help page" onPress={askForHelp} />
       {name !== null && (
         <Dialog
           title="Your name"
@@ -93,24 +90,13 @@ export function ProfileScreen({ profile, onChange, onBack, children }: {
             </>
           }
         >
-          <Field label="Name" surface={colors.raised} value={name} onChangeText={setName} />
+          <Field label="Name" background={colors.card} value={name} onChangeText={setName} />
         </Dialog>
       )}
     </Page>
   );
 }
 
-const LinkCard = ({ icon, title, onPress }: { icon: IconName; title: string; onPress: () => void }) => (
-  <Card onPress={onPress}>
-    <Row>
-      <CardTitle icon={icon} title={title} style={{ flex: 1 }} />
-      <Icon name="chevron" />
-    </Row>
-  </Card>
-);
-
-function contactSupport() {
-  Linking.openURL(`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent('Help with the Done app')}`).catch(() =>
-    ToastAndroid.show('Install an email app to contact us.', ToastAndroid.LONG),
-  );
-}
+/** The public page where anybody can ask for help, so that no email address is needed. */
+const askForHelp = () =>
+  Linking.openURL(HELP).catch(() => ToastAndroid.show('Install a browser to ask for help.', ToastAndroid.LONG));

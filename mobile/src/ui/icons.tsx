@@ -12,8 +12,6 @@ const PATHS = {
   clock: { d: 'M11.99,2C6.47,2 2,6.48 2,12s4.47,10 9.99,10C17.52,22 22,17.52 22,12S17.52,2 11.99,2zM12,20c-4.42,0 -8,-3.58 -8,-8s3.58,-8 8,-8 8,3.58 8,8 -3.58,8 -8,8zM12.5,7H11v6l5.25,3.15 0.75,-1.23 -4.5,-2.67z' },
   completed: { d: 'M16.59,7.58L10,14.17l-3.59,-3.58L5,12l5,5 8,-8zM12,2C6.48,2 2,6.48 2,12s4.48,10 10,10 10,-4.48 10,-10S17.52,2 12,2zM12,20c-4.42,0 -8,-3.58 -8,-8s3.58,-8 8,-8 8,3.58 8,8 -3.58,8 -8,8z' },
   dashboard: { d: 'M19,5v2h-4V5h4M9,5v6H5V5h4m10,8v6h-4v-6h4M9,17v2H5v-2h4M21,3h-8v6h8V3zM11,3H3v10h8V3zM21,11h-8v10h8V11zM11,15H3v6h8v-6z' },
-  expand: { d: 'M16.59,8.59L12,13.17 7.41,8.59 6,10l6,6 6,-6z' },
-  help: { d: 'M4,6h16v12h-16zM4,7l8,6l8,-6', line: true },
   key: { d: 'M12.65,10C11.83,7.67 9.61,6 7,6c-3.31,0 -6,2.69 -6,6s2.69,6 6,6c2.61,0 4.83,-1.67 5.65,-4H17v4h4v-4h2v-4H12.65zM7,14c-1.1,0 -2,-0.9 -2,-2s0.9,-2 2,-2 2,0.9 2,2 -0.9,2 -2,2z' },
   mic: { d: 'M12,14c1.66,0 3,-1.34 3,-3V5c0,-1.66 -1.34,-3 -3,-3S9,3.34 9,5v6c0,1.66 1.34,3 3,3zM17,11c0,2.76 -2.24,5 -5,5s-5,-2.24 -5,-5H5c0,3.53 2.61,6.43 6,6.92V21h2v-3.08c3.39,-0.49 6,-3.39 6,-6.92h-2z' },
   model: { d: 'M15,9L9,9v6h6L15,9zM13,13h-2v-2h2v2zM21,11L21,9h-2L19,7c0,-1.1 -0.9,-2 -2,-2h-2L15,3h-2v2h-2L11,3L9,3v2L7,5c-1.1,0 -2,0.9 -2,2v2L3,9v2h2v2L3,13v2h2v2c0,1.1 0.9,2 2,2h2v2h2v-2h2v2h2v-2h2c1.1,0 2,-0.9 2,-2v-2h2v-2h-2v-2h2zM17,17L7,17L7,7h10v10z' },
@@ -23,16 +21,34 @@ const PATHS = {
   settings: { d: 'M3,17v2h6v-2H3zM3,5v2h10V5H3zM13,21v-2h8v-2h-8v-2h-2v6h2zM7,9v2H3v2h4v2h2V9H7zM21,13v-2H11v2h10zM15,9h2V7h4V5h-4V3h-2v6z' },
   tasks: { d: 'M22,7h-9v2h9V7zM22,15h-9v2h9v-2zM5.54,11L2,7.46l1.41,-1.41l2.12,2.12l4.24,-4.24l1.41,1.41L5.54,11zM5.54,19L2,15.46l1.41,-1.41l2.12,2.12l4.24,-4.24l1.41,1.41L5.54,19z' },
   update: { d: 'M12,4v11M7.5,10.5L12,15l4.5,-4.5M5,19.5h14', line: true },
+  groups: { d: 'M9.17,6l2,2H20v10H4V6h5.17M10,4H4c-1.1,0 -1.99,0.9 -1.99,2L2,18c0,1.1 0.9,2 2,2h16c1.1,0 2,-0.9 2,-2V8c0,-1.1 -0.9,-2 -2,-2h-8l-2,-2z' },
+  skip: { d: 'M5,6l7,6l-7,6zM18,6v12', line: true },
+  calendar: { d: 'M19,4h-1V2h-2v2H8V2H6v2H5C3.89,4 3.01,4.9 3.01,6L3,20c0,1.1 0.89,2 2,2h14c1.1,0 2,-0.9 2,-2V6C21,4.9 20.1,4 19,4zM19,20H5V10h14V20zM19,8H5V6h14V8z' },
+  restore: { d: 'M4,5v5h5M4.6,10A8,8 0,1 1,4 13', line: true },
+  text: { d: 'M9,4v3h5v12h3V7h5V4H9zM3,12h3v7h3v-7h3V9H3V12z' },
+  bell: { d: 'M6,16V11a6,6 0,0 1,12 0v5l2,2H4zM10,21h4', line: true },
+  close: { d: 'M6,6l12,12M18,6L6,18', line: true },
+  copy: { d: 'M10,8.5h8a1.5,1.5 0,0 1,1.5 1.5v9a1.5,1.5 0,0 1,-1.5 1.5h-8a1.5,1.5 0,0 1,-1.5 -1.5v-9a1.5,1.5 0,0 1,1.5 -1.5zM5.5,15.5h-1V5a1.5,1.5 0,0 1,1.5 -1.5h9.5v1.5', line: true },
+  rotate: { d: 'M15.55,5.55L11,1v3.07C7.06,4.56 4,7.92 4,12s3.05,7.44 7,7.93v-2.02c-2.84,-0.48 -5,-2.94 -5,-5.91s2.16,-5.43 5,-5.91L11,10l4.55,-4.45zM19.93,11c-0.17,-1.39 -0.72,-2.73 -1.62,-3.89l-1.42,1.42c0.54,0.75 0.88,1.6 1.02,2.47h2.02zM13,17.9v2.02c1.39,-0.17 2.74,-0.71 3.9,-1.61l-1.44,-1.44c-0.75,0.54 -1.59,0.89 -2.46,1.03zM16.89,15.48l1.42,1.41c0.9,-1.16 1.45,-2.5 1.62,-3.89h-2.02c-0.14,0.87 -0.48,1.72 -1.02,2.48z' },
+  edit: { d: 'M4,20l1,-4L16,5l3,3L8,19z', line: true },
+  delete: { d: 'M5,7h14M10,7V4h4v3M7,7l1,13h8l1,-13', line: true },
+  help: { d: 'M4,5h16v11h-9l-4,4v-4h-3z', line: true },
 } satisfies Record<string, { d: string; line?: boolean }>;
 
 export type IconName = keyof typeof PATHS;
 
-export function Icon({ name, size = 24, color }: { name: IconName; size?: number; color?: string }) {
+export function Icon({ name, size = 24, color, turned }: {
+  name: IconName;
+  size?: number;
+  color?: string;
+  /** Upside down, for an arrow to the left. */
+  turned?: boolean;
+}) {
   const colors = useColors();
   const icon: { d: string; line?: boolean } = PATHS[name];
   const paint = color ?? colors.onSurface;
   return (
-    <Svg width={size} height={size} viewBox="0 0 24 24">
+    <Svg width={size} height={size} viewBox="0 0 24 24" style={turned && { transform: [{ rotate: '180deg' }] }}>
       {icon.line ? (
         <Path d={icon.d} fill="none" stroke={paint} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" />
       ) : (
