@@ -7,39 +7,28 @@
 
 **The backend is built with Python and FastAPI.** It is a modular monolith: one server with four separate features and one PostgreSQL database.
 
-<br>
-
-[Why modular](#why-a-modular-monolith) &nbsp;·&nbsp; [Architecture](#architecture) &nbsp;·&nbsp; [How it works](#how-it-works) &nbsp;·&nbsp; [Models and tokens](#models-and-tokens) &nbsp;·&nbsp; [App size](#app-size) &nbsp;·&nbsp; [Tools](#tools-and-reasons) &nbsp;·&nbsp; [Use it](#use-it-in-this-order)
-
-<br>
-
-<p align="center">
-  <img src="docs/images/app-tasks.png" width="28%" alt="Tasks for today">
-  &nbsp;&nbsp;&nbsp;&nbsp;
-  <img src="docs/images/app-create.png" width="28%" alt="Checking a new task before it is saved">
-  &nbsp;&nbsp;&nbsp;&nbsp;
-  <img src="docs/images/app-dashboard.png" width="28%" alt="Dashboard with the priority matrix">
-</p>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/screens-dark.svg">
+  <img alt="Three pages of the app: the tasks of today, checking a new task before it is saved, and the dashboard" src="docs/images/screens-light.svg" width="100%">
+</picture>
 
 <br>
 <br>
 
 ## Why a modular monolith
 
+**It keeps the features apart like microservices, and stays as easy to run as one program.** It is the only option that gives Done all four things it needs.
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/modular-dark.svg">
-  <img alt="Compared: a program without borders, a modular monolith and microservices" src="docs/images/modular-light.svg" width="100%">
+  <img alt="A simple monolith has no clear borders, microservices are harder to run, and a modular monolith gives Done all four things it needs" src="docs/images/modular-light.svg" width="100%">
 </picture>
 
-Done has four features that work closely together, and one developer. So I wanted clear borders between the features, without having to run and pay for many servers.
+**Why not microservices?** A task and its reminder belong together. Here, both are saved in one step, or not at all. With separate servers, one could be saved while the other fails, and one developer would have to run four servers.
 
-- **One program to run.** One developer can deploy, log and debug it.
+**Why not a simple monolith?** Without borders, a change in one feature can break another. Here, a feature may use only the `service.py` and `schemas.py` of another one, never its tables. [A test](backend/tests/test_app.py) fails if somebody breaks this rule.
 
-- **One transaction.** A task and its reminder are saved together, or not at all.
-
-- **Real borders.** A feature may use only the `service.py` and `schemas.py` of another, never its tables. [A test](backend/tests/test_app.py) fails if somebody breaks this rule.
-
-- **Room to grow.** If one feature needs more power one day, it can move to a server of its own.
+**What is the price?** All features share one server, so they grow together. If `ai` gets too busy one day, it can move out first, because it has no tables.
 
 <br>
 

@@ -3,6 +3,7 @@
 In the two pictures of the architecture, each feature of the backend has its own colour.
 """
 
+from base64 import b64encode
 from pathlib import Path
 
 AIR = 28  # Above and below every picture
@@ -68,33 +69,48 @@ def architecture():
     return 500, out
 
 
+def screens():
+    """The top of three pages, large enough to read. The files are part of the picture, since GitHub loads nothing else."""
+    pages = [("app-tasks", "Your day", "what is due today"), ("app-create", "Check it", "before it is saved"),
+             ("app-dashboard", "Your progress", "sorted by priority")]
+    out = '<defs><clipPath id="phone"><path d="M20,440V118a18,18 0 0 1 18,-18H234a18,18 0 0 1 18,18V440Z"/></clipPath></defs>'
+    for i, (file, title, what) in enumerate(pages):
+        data = b64encode((OUT / f"{file}.png").read_bytes()).decode()
+        out += f'<g transform="translate({i * 294},0)">' + rect(0, 0, 272, 440, "frame", 16)
+        out += text(136, 42, title) + text(136, 66, what, "s")
+        out += f'<image x="20" y="100" width="232" height="510" href="data:image/png;base64,{data}" clip-path="url(#phone)"/>'
+        out += '<path class="go" d="M20,440V118a18,18 0 0 1 18,-18H234a18,18 0 0 1 18,18V440"/></g>'
+    return 440, out
+
+
 def modular():
-    out = rect(293, 0, 274, 372, "frame", 14)
+    """Three ways to build it, and what Done needs from them."""
     colours = ["users", "tasks", "ai", "reminders"]
-    # Everything in one heap
-    out += text(137, 32, "No borders") + rect(37, 52, 200, 142, "grey", 10)
-    heap = [(50, 64), (112, 76), (70, 118), (140, 126)]
-    for (x, y), colour in zip(heap, colours):
-        out += rect(x, y, 84, 56, colour, 6, 'opacity=".92"')
-    out += '<path class="tangle" d="M70,84C190,60 90,170 210,170M64,164C130,60 170,190 206,88M96,72C60,150 220,100 160,176"/>'
-    # Done
-    out += text(430, 32, "Modular monolith") + rect(330, 52, 200, 142, "grey", 10)
+    heap = rect(0, 0, 200, 142, "grey", 10)
+    for (x, y), colour in zip([(13, 12), (75, 24), (33, 66), (103, 74)], colours):
+        heap += rect(x, y, 84, 56, colour, 6, 'opacity=".92"')
+    heap += '<path class="tangle" d="M33,32C153,8 53,118 173,118M27,112C93,8 133,138 169,36M59,20C23,98 183,48 123,124"/>'
+    tidy = rect(0, 0, 200, 142, "grey", 10) + rect(10, 114, 180, 18, "line", 5)
+    many = '<path class="go" d="M80,31H120M80,111H120M40,62V80M160,62V80M75,58L125,84M125,58L75,84"/>'
     for i, colour in enumerate(colours):
-        out += rect(340 + i % 2 * 94, 62 + i // 2 * 52, 86, 44, colour, 6)
-    out += rect(340, 166, 180, 18, "line", 5)
-    # Four servers
-    out += text(723, 32, "Microservices") + '<path class="go" d="M690,87H756M690,163H756M663,112V138M783,112V138M688,108L758,142M758,108L688,142"/>'
-    for i, colour in enumerate(colours):
-        x, y = 623 + i % 2 * 120, 56 + i // 2 * 76
-        out += rect(x, y, 80, 62, "grey", 10) + rect(x + 8, y + 8, 64, 28, colour, 5) + rect(x + 24, y + 43, 32, 11, "data", 5)
-    rows = [
-        (137, ["1 program to run", "1 save for everything", "a change can break anything"]),
-        (430, ["1 program to run", "1 save for everything", "a test guards the borders"]),
-        (723, ["4 programs to run", "saving together is hard", "borders, at a high price"]),
-    ]
-    for x, lines in rows:
-        out += "".join(text(x, 232 + 30 * i, line, "p2") for i, line in enumerate(lines))
-    return 372, out + text(430, 346, "Done is built like this", "k")
+        tidy += rect(10 + i % 2 * 94, 10 + i // 2 * 52, 86, 44, colour, 6)
+        x, y = i % 2 * 120, i // 2 * 80
+        many += rect(x, y, 80, 62, "grey", 10) + rect(x + 8, y + 8, 64, 28, colour, 5) + rect(x + 24, y + 43, 32, 11, "data", 5)
+    out = rect(438, 0, 208, 500, "frame", 14)
+    for x, name, drawing in ((222, "Simple monolith", heap), (442, "Modular monolith", tidy), (660, "Microservices", many)):
+        out += text(x + 100, 38, name) + f'<g transform="translate({x + 14},62) scale(.86)">{drawing}</g>'
+    out += text(0, 38, "What Done needs", "b", "start")
+    needs = [("Easy to run", "one developer", ["one server", "one server", "four servers"], "110"),
+             ("Saved together", "task and reminder", ["one step", "one step", "needs extra code"], "110"),
+             ("Clear borders", "between features", ["none", "checked by a test", "separate servers"], "011"),
+             ("Room to grow", "if one gets busy", ["hard to split", "ready to split", "already split"], "011")]
+    for r, (need, detail, answers, good) in enumerate(needs):
+        y = 216 + r * 68
+        out += text(0, y + 24, need, "c", "start") + text(0, y + 44, detail, "s", "start")
+        for i, answer in enumerate(answers):
+            x = (230, 450, 668)[i]
+            out += rect(x, y, 184, 54, "reminders" if good[i] == "1" else "data", 6) + text(x + 92, y + 33, answer, "p2")
+    return 500, out
 
 
 def request_path():
@@ -254,8 +270,9 @@ text{{fill:{c['ink']};font:15px {SANS}}}
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     page("hero", "Remind me to wash my bike on Sunday at 3 becomes a task with a title, a group and a reminder", hero)
+    page("screens", "Three pages of the app: tasks, checking a new task, and the dashboard", screens)
     page("architecture", "A phone app, one FastAPI server with four features, PostgreSQL and the Gemini API", architecture)
-    page("modular", "A modular monolith between a program without borders and microservices", modular)
+    page("modular", "Only the modular monolith gives all four things that Done needs", modular)
     page("request", "One task on its way through router, schema, service and repository to PostgreSQL", request_path)
     page("fallback", "Each API key and model is tried at most once", fallback)
     page("ways", "Speech or text goes to Gemini in one request and comes back as tasks", ways_in)
