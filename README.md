@@ -3,13 +3,13 @@
   <img alt="Done: Remind me to wash my bike on Sunday at 3 becomes a task with a title, a group and a reminder" src="docs/images/hero-light.svg" width="100%">
 </picture>
 
-Done is a voice to-do app for Android. You speak in any language, Gemini writes the task, and you confirm it.
+**Done is an AI to-do app for Android.** Say what you have to do, in English, Hindi or a mix of both. A language model writes a clear title, picks the group and the priority, and sets the reminder if you ask for one. You only confirm.
 
-**I built the backend with Python and FastAPI**, as a modular monolith with PostgreSQL. The app is made with React Native.
+**The backend is built with Python and FastAPI.** It is a modular monolith: one server with four separate features and one PostgreSQL database.
 
 <br>
 
-[Architecture](#architecture) &nbsp;·&nbsp; [Why modular](#why-a-modular-monolith) &nbsp;·&nbsp; [How it works](#how-it-works) &nbsp;·&nbsp; [Tools and reasons](#tools-and-reasons) &nbsp;·&nbsp; [Use it](#use-it-in-this-order)
+[Why modular](#why-a-modular-monolith) &nbsp;·&nbsp; [Architecture](#architecture) &nbsp;·&nbsp; [How it works](#how-it-works) &nbsp;·&nbsp; [Models and tokens](#models-and-tokens) &nbsp;·&nbsp; [App size](#app-size) &nbsp;·&nbsp; [Tools](#tools-and-reasons) &nbsp;·&nbsp; [Use it](#use-it-in-this-order)
 
 <br>
 
@@ -24,20 +24,6 @@ Done is a voice to-do app for Android. You speak in any language, Gemini writes 
 <br>
 <br>
 
-## Architecture
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/architecture-dark.svg">
-  <img alt="The phone app talks to one FastAPI server with the features users, tasks, ai and reminders. The server talks to PostgreSQL and the Gemini API." src="docs/images/architecture-light.svg" width="100%">
-</picture>
-
-Each feature has its own colour, here and in the next picture. An arrow inside the server means "uses".
-
-The phone never talks to the database or to Gemini. Every request goes through the backend, which checks who is asking and what was sent.
-
-<br>
-<br>
-
 ## Why a modular monolith
 
 <picture>
@@ -45,7 +31,7 @@ The phone never talks to the database or to Gemini. Every request goes through t
   <img alt="Compared: a program without borders, a modular monolith and microservices" src="docs/images/modular-light.svg" width="100%">
 </picture>
 
-I wanted clear borders between the features without having to run many servers.
+Done has four features that work closely together, and one developer. So I wanted clear borders between the features, without having to run and pay for many servers.
 
 - **One program to run.** One developer can deploy, log and debug it.
 
@@ -76,27 +62,41 @@ backend/app/
 <br>
 <br>
 
+## Architecture
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/architecture-dark.svg">
+  <img alt="The phone app talks to one FastAPI server with the features users, tasks, ai and reminders. The server talks to PostgreSQL and the Gemini API." src="docs/images/architecture-light.svg" width="100%">
+</picture>
+
+Each feature has its own colour, the same as in the picture above. An arrow inside the server means "uses".
+
+The phone never talks to the database or to Gemini. Every request goes through the backend, which checks who is asking and what was sent.
+
+<br>
+<br>
+
 ## How it works
 
-### 1. A request passes five stations
+### 1. Every request takes the same path
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/request-dark.svg">
-  <img alt="Router, schema, service, repository, PostgreSQL" src="docs/images/request-light.svg" width="100%">
+  <img alt="One task on its way through router, schema, service and repository to PostgreSQL" src="docs/images/request-light.svg" width="100%">
 </picture>
 
-Each file has one job, so a rule can change without touching the SQL, and the other way round. `ai` has no tables: it goes from the schema to Gemini.
+Each station has one job, so a rule can change without touching the SQL, and the other way round. `ai` has no tables: it goes from the schema to Gemini.
 
 <br>
 
-### 2. Gemini fills in a form
-
-Gemini has to answer with a fixed JSON schema, and the backend checks that answer again. If a model is busy or its answer can't be used, the next one is tried. Each key and model gets **at most one try**, so there are no endless retries.
+### 2. From voice or text to a task
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/fallback-dark.svg">
-  <img alt="Key 1: the first model is busy, the second one answers, the rest is not needed" src="docs/images/fallback-light.svg" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/ways-dark.svg">
+  <img alt="Speech or text goes to Gemini in one request and comes back as tasks to check" src="docs/images/ways-light.svg" width="100%">
 </picture>
+
+Gemini listens to the recording itself, so there is no separate speech-to-text service. Settings can switch to the voice typing of the phone. Without internet, a recording waits on the phone and is sent later.
 
 <br>
 
@@ -113,17 +113,83 @@ The app works offline and sends its changes later. The backend gives every chang
 
 ### 4. Everything belongs to one user
 
-```mermaid
-erDiagram
-    users ||--o{ tasks : has
-    tasks ||--o| reminders : "rings with"
-    users ||--o{ sessions : "is logged in on"
-    users ||--o| api_keys : "keeps encrypted"
-    users ||--o| sync_states : "counts changes in"
-    users ||--o{ email_codes : "confirms with"
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/tables-dark.svg">
+  <img alt="Tasks, sessions, API keys, sync states and email codes belong to one user, and reminders belong to a task" src="docs/images/tables-light.svg" width="100%">
+</picture>
 
-Deleting an account deletes all of its rows.
+Every table carries the id of its user, so the data of two accounts never mixes.
+
+<br>
+<br>
+
+## Models and tokens
+
+### 1. Model routing
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/routing-dark.svg">
+  <img alt="Automatic starts with the fastest model, and low latency means minimal thinking" src="docs/images/routing-light.svg" width="100%">
+</picture>
+
+The routing follows simple rules and needs no extra AI request. The first model is the fastest one, or the one chosen in Settings.
+
+<br>
+
+### 2. Model fallback
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/fallback-dark.svg">
+  <img alt="Key 1: the first model is busy, the second one answers, the rest is not needed. Below: what happens after each kind of problem" src="docs/images/fallback-light.svg" width="100%">
+</picture>
+
+Each pair of key and model gets **at most one try**, so there are no endless retries. A busy pair is left out for 60 seconds, which saves time for the next request.
+
+<br>
+
+### 3. Fewer tokens
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/tokens-dark.svg">
+  <img alt="One request instead of four, and six ways to save tokens" src="docs/images/tokens-light.svg" width="100%">
+</picture>
+
+- **One request does everything.** It listens, writes the title, and finds the group, the priority and the reminder.
+
+- **Only what is needed is asked.** The spoken words come back only for a recording, never for typed text.
+
+- **A short instruction.** Examples replace long explanations, about 570 words in total.
+
+- **The count is visible.** The app shows the requests and tokens that Gemini itself reported.
+
+<br>
+
+<details>
+<summary>All techniques, and where they are in the code</summary>
+
+| Technique | What it does | Where |
+| :--- | :--- | :--- |
+| Structured output | Gemini fills in a JSON schema, and the backend checks it again | [`gemini.py`](backend/app/features/ai/gemini.py) |
+| Minimal thinking | `thinking_level` is `minimal`, and `medium` only for best accuracy | [`gemini.py`](backend/app/features/ai/gemini.py) |
+| Short references | Open tasks are sent as "1. Wash Bike", and Gemini answers with the number | [`gemini.py`](backend/app/features/ai/gemini.py) |
+| No history | Every request stands alone, and `store` is off | [`gemini.py`](backend/app/features/ai/gemini.py) |
+| Few-shot examples | Short examples in the instruction, also in Hindi | [`prompt.py`](backend/app/features/ai/prompt.py) |
+| Parser without AI | Typed text still becomes a task without a key, or if Gemini fails | [`speechParser.ts`](mobile/src/logic/speechParser.ts) |
+| Small recordings | AAC, 16 kHz, one channel, 32 kbit/s: a quick upload, but not fewer tokens | [`voice.ts`](mobile/src/voice.ts) |
+
+</details>
+
+<br>
+<br>
+
+## App size
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/size-dark.svg">
+  <img alt="What the 27 MB of the app consist of, and four ways to keep it small" src="docs/images/size-light.svg" width="100%">
+</picture>
+
+The app file is 27 MB. Most of it is React Native itself, and the code of Done is only 1.9 MB. Few extra libraries are used: there is no package for navigation or for ready-made buttons.
 
 <br>
 <br>
@@ -136,6 +202,7 @@ Deleting an account deletes all of its rows.
 | API | **FastAPI**, REST with JSON | Waits for Gemini without blocking others, checks input by itself, and writes its own documentation |
 | Database | **PostgreSQL** | Tasks, users and reminders are related. It has transactions, row locks for sync, and "insert or update if newer" in one step |
 | AI | **Gemini API** with **httpx** | Understands speech and mixed languages in one call, and answers in a fixed form |
+| Voice | **Gemini** with **expo-audio** | The model hears the recording itself, so one request is enough |
 | App | **React Native**, Expo, TypeScript | The app part of the project, with a small Kotlin module for Android |
 
 <br>
@@ -225,12 +292,13 @@ You need Node 24, Java 17 and the Android SDK. In `mobile/`, copy `.env.example`
 
     npm install
     DONE_TEST=1 DONE_HTTP=1 npx expo prebuild --platform android --clean --no-install
-    DONE_TEST=1 DONE_HTTP=1 android/gradlew -p android assembleRelease
+    DONE_TEST=1 DONE_HTTP=1 android/gradlew -p android assembleRelease -PreactNativeArchitectures=arm64-v8a
 
 <details>
 <summary>Settings and tests of the app</summary>
 
 - `EXPO_PUBLIC_API_URL` is the address of the server. `10.0.2.2` is this computer, seen from the emulator.
+- `arm64-v8a` is for phones. The emulator needs `x86_64`.
 - `DONE_TEST=1` builds a separate test app, and `DONE_HTTP=1` allows a server without https. Leave both
   out for an app that others use, and put the server behind https.
 - Google login appears only if `EXPO_PUBLIC_GOOGLE_CLIENT_ID` is set.

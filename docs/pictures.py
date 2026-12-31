@@ -98,17 +98,34 @@ def modular():
 
 
 def request_path():
-    steps = [("Router", "router.py", "receives it", "grey"), ("Schema", "schemas.py", "checks every field", "grey"),
-             ("Service", "service.py", "applies the rules", "tasks"), ("Repository", "repository.py", "writes the SQL", "grey"),
-             ("PostgreSQL", "models.py", "keeps it", "data")]
-    out = '<path class="go" d="M8,150H852"/>'
-    for i, (name, file, job, fill) in enumerate(steps):
-        x = i * 177.5
-        out += rect(x, 0, 150, 112, fill) + text(x + 75, 40, name) + text(x + 75, 63, file, "m") + text(x + 75, 89, job, "s")
-        out += f'<circle cx="{x + 75}" cy="150" r="5" class="line"/>'
+    """The same task on its way, from top to bottom."""
+    stations = [("Router", "receives the request", "POST /tasks/sync", "users"),
+                ("Schema", "checks every field", "title: text, not too long", "ai"),
+                ("Service", "applies the rules", "is this change newer?", "tasks"),
+                ("Repository", "writes the SQL", "INSERT ... ON CONFLICT UPDATE", "reminders"),
+                ("PostgreSQL", "keeps the task", "Wash Bike, change 8", "data")]
+    out = ""
+    for i, (name, job, example, fill) in enumerate(stations):
+        y = i * 92
+        out += rect(0, y, 860, 64, "frame", 10) + rect(0, y, 190, 64, fill, 10)
+        out += text(24, y + 38, name, "b", "start") + text(222, y + 38, job, "p2", "start") + text(836, y + 38, example, "t2", "end")
         if i < 4:
-            out += arrow(f"M{x + 154},56H{x + 171}")
-    return 172, out + '<rect x="0" y="138" width="54" height="24" rx="12" class="dot"/><text x="27" y="155" class="d" text-anchor="middle">task</text>'
+            out += arrow(f"M95,{y + 68}V{y + 86}")
+    return 432, out
+
+
+def ways_in():
+    lanes = [("Speak", "Gemini listens", "AAC sound, 16 kHz, mono", "tasks"),
+             ("Speak", "the phone listens", "only the text", "users"),
+             ("Type", "with the keyboard", "only the text", "ai")]
+    out = rect(500, 0, 150, 288, "frame", 14) + text(575, 130, "Gemini") + text(575, 154, "one request", "s") + text(575, 175, "for everything", "s")
+    for i, (name, how, sent, fill) in enumerate(lanes):
+        y = i * 104
+        out += block(0, y, 190, 80, fill, name, how) + arrow(f"M198,{y + 40}H490") + text(344, y + 28, sent, "s")
+    out += arrow("M658,144H696") + block(706, 74, 154, 140, "reminders", "Tasks", "you check them,", "then they are saved")
+    out += rect(0, 328, 860, 64, "grey", 10) + text(24, 366, "No Gemini key?", "b", "start")
+    return 392, out + text(836, 366, "A small parser on the phone makes the task. It uses no tokens.", "p2", "end")
+
 
 
 def fallback():
@@ -121,7 +138,70 @@ def fallback():
             out += rect(98 + i * 164, 36 + r * 84, 148, 62, fill, 6) + text(172 + i * 164, 72 + r * 84, words, "p2" if fill != "grey" else "s")
     for i, (number, what) in enumerate([("10 s", "for one try"), ("40 s", "then no new try"), ("60 s", "pause if busy")]):
         out += text(652, 54 + i * 60, number, "v", "start") + text(724, 53 + i * 60, what, "s", "start")
-    return 182, out
+    cases = [("Busy or too slow", "next model", "data"), ("Answer not usable", "next model", "ai"),
+             ("Key refused", "next key", "users"), ("Nothing left", "a clear message", "grey")]
+    for i, (problem, then, fill) in enumerate(cases):
+        out += block(i * 220, 250, 200, 92, fill, problem, then)
+    return 342, out
+
+
+def routing():
+    """Which model is asked first, and how long it may think."""
+    out = ""
+    rows = [("Which model first?", [("Automatic", "the fastest one", "tasks"), ("Your choice", "the one from Settings", "users")]),
+            ("How much thinking?", [("Low latency", "minimal, fewer tokens", "reminders"), ("Best accuracy", "medium, more tokens", "ai")])]
+    for i, (question, answers) in enumerate(rows):
+        y = i * 112
+        out += rect(0, y, 860, 92, "frame", 12) + text(28, y + 52, question, "b", "start")
+        for k, (name, what, fill) in enumerate(answers):
+            out += block(268 + k * 294, y + 12, 282, 68, fill, name, what)
+    return 204, out
+
+
+def tokens():
+    jobs = [("write down", "users"), ("title", "tasks"), ("group", "ai"), ("reminder", "reminders")]
+    out = text(0, 40, "Step by step", "b", "start") + text(0, 130, "Done", "b", "start")
+    for i, (job, fill) in enumerate(jobs):
+        out += rect(150 + i * 148, 4, 128, 60, "grey", 8) + text(214 + i * 148, 39, job, "p2")
+        out += rect(150 + i * 143, 94, 143, 60, fill, 0) + text(221 + i * 143, 129, job, "p2")
+    out += text(860, 40, "4 requests", "p2", "end") + text(860, 130, "1 request", "k", "end")
+    ideas = [("Little thinking", "minimal, unless you", "want best accuracy"), ("Short lists", "open tasks as number", "and title, nothing else"),
+             ("No chat history", "every request", "stands alone"), ("Fixed form", "JSON fields,", "no extra sentences"),
+             ("Code does the rest", "sync, search and", "statistics without AI"), ("One try each", "no endless", "retries")]
+    for i, (name, *lines) in enumerate(ideas):
+        out += block(i % 3 * 295, 210 + i // 3 * 134, 270, 112, "frame", name, *lines)
+    return 456, out
+
+
+def size():
+    parts = [("React Native and Android libraries", 19.7, "tasks"), ("Java and Kotlin code", 3.7, "users"),
+             ("the app itself", 1.9, "reminders"), ("pictures and the rest", 1.8, "ai")]
+    out, x = "", 0
+    for i, (name, mb, fill) in enumerate(parts):
+        w = mb / 27.1 * 842
+        out += rect(round(x, 1), 0, round(w, 1), 70, fill, 6)
+        x += w + 6
+        out += rect(i % 2 * 440, 100 + i // 2 * 36, 18, 18, fill, 4)
+        out += text(30 + i % 2 * 440, 114 + i // 2 * 36, f"{mb} MB", "c", "start") + text(98 + i % 2 * 440, 114 + i // 2 * 36, name, "s", "start")
+    ideas = [("One processor type", "only arm64 phones"), ("R8", "removes unused code"), ("Hermes", "ready-made bytecode"),
+             ("Drawn icons", "lines, not pictures")]
+    for i, (name, what) in enumerate(ideas):
+        out += block(i * 220, 204, 200, 92, "frame", name, what)
+    return 296, out
+
+
+def tables():
+    """One user, and everything that hangs on it."""
+    kids = [("tasks", "tasks", "what to do"), ("sessions", "users", "where logged in"), ("api_keys", "users", "encrypted"),
+            ("sync_states", "tasks", "counts changes"), ("email_codes", "users", "codes by email")]
+    out = block(320, 0, 220, 84, "users", "users", "one account")
+    for i, (name, fill, what) in enumerate(kids):
+        x = i * 176
+        out += arrow(f"M430,88C430,130 {x + 78},112 {x + 78},156") + block(x, 166, 156, 84, fill, name, what)
+    out += arrow("M78,254V292") + block(0, 302, 156, 84, "reminders", "reminders", "when to ring")
+    out += rect(176, 302, 684, 84, "frame", 10) + text(204, 350, "Delete the account", "b", "start")
+    return 386, out + text(832, 350, "and all of these rows are deleted with it", "p2", "end")
+
 
 
 def sync():
@@ -161,11 +241,9 @@ def page(name, alt, picture):
 text{{fill:{c['ink']};font:15px {SANS}}}
 .h{{font-size:46px;font-weight:600}}.p{{font-size:19px;fill:{c['soft']}}}.p2{{font-size:15px}}
 .b{{font-size:17px;font-weight:600}}.v{{font-size:21px;font-weight:600}}.c{{font-weight:600;font-size:14px}}.k{{fill:{c['mark']};font-weight:600}}
-.s{{fill:{c['soft']};font-size:14px}}.m{{font:13px {MONO};fill:{c['soft']}}}.t{{font:16px {MONO}}}
+.s{{fill:{c['soft']};font-size:14px}}.m{{font:13px {MONO};fill:{c['soft']}}}.t{{font:16px {MONO}}}.t2{{font:14px {MONO};fill:{c['soft']}}}
 .go{{fill:none;stroke:{c['line']};stroke-width:1.6}}.tangle{{fill:none;stroke:{c['ink']};stroke-width:1.5;opacity:.65}}
 .flow{{stroke-dasharray:5 5;animation:flow 1.2s linear infinite}}@keyframes flow{{to{{stroke-dashoffset:-20}}}}
-.dot{{fill:{c['mark']};animation:walk 7s ease-in-out infinite}}.d{{fill:{c['frame']};font-size:13px;font-weight:600;animation:walk 7s ease-in-out infinite}}
-@keyframes walk{{0%,6%{{transform:translateX(48px)}}22%,28%{{transform:translateX(225px)}}44%,50%{{transform:translateX(403px)}}66%,72%{{transform:translateX(580px)}}88%,100%{{transform:translateX(758px)}}}}
 @media(prefers-reduced-motion:reduce){{*{{animation:none!important}}}}"""
         tip = f'<defs><marker id="tip" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1,1L9,5L1,9" fill="none" stroke="{c["line"]}" stroke-width="1.8"/></marker></defs>'
         svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 {-AIR} 860 {height + 2 * AIR}" role="img" aria-label="{alt}">'
@@ -178,7 +256,12 @@ if __name__ == "__main__":
     page("hero", "Remind me to wash my bike on Sunday at 3 becomes a task with a title, a group and a reminder", hero)
     page("architecture", "A phone app, one FastAPI server with four features, PostgreSQL and the Gemini API", architecture)
     page("modular", "A modular monolith between a program without borders and microservices", modular)
-    page("request", "A request goes through router, schema, service and repository to PostgreSQL", request_path)
+    page("request", "One task on its way through router, schema, service and repository to PostgreSQL", request_path)
     page("fallback", "Each API key and model is tried at most once", fallback)
+    page("ways", "Speech or text goes to Gemini in one request and comes back as tasks", ways_in)
+    page("routing", "Automatic starts with the fastest model, and low latency means minimal thinking", routing)
+    page("tokens", "One request instead of four, and six ways to save tokens", tokens)
+    page("size", "What the 27 MB of the app consist of, and four ways to keep it small", size)
+    page("tables", "Tasks, reminders, sessions, keys, sync states and email codes belong to one user", tables)
     page("sync", "Every change gets a number, and a phone asks only for what is new", sync)
     page("steps", "Start the server, build the app, add a Gemini key, speak, confirm", steps)
