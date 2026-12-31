@@ -238,7 +238,10 @@ function Main({ settings, onSettings, onAccountChange }: {
     return result;
   }
 
-  // Runs after every change and whenever the app is opened.
+  const network = useNetworkState();
+  const online = Boolean(network.isConnected && network.isInternetReachable);
+
+  // Runs after every change, whenever the app is opened, and for waiting changes when the internet comes back.
   const unsent = useMemo(() => {
     const ids = new Set(data.unsent);
     return data.tasks.filter((task) => ids.has(task.id)).map((task) => `${task.id}:${task.updated_at}`).join();
@@ -254,7 +257,7 @@ function Main({ settings, onSettings, onAccountChange }: {
       if (session.login === login.current) setSyncStatus(status);
     }, 1_000);
     return () => clearTimeout(timer);
-  }, [session, unsent, settings.apiKeys.changed_at, starts]);
+  }, [session, unsent, settings.apiKeys.changed_at, starts, online]);
 
   // Accounts
 
@@ -327,8 +330,6 @@ function Main({ settings, onSettings, onAccountChange }: {
   // Voice and AI
 
   const recorder = useRecorder();
-  const network = useNetworkState();
-  const online = Boolean(network.isConnected && network.isInternetReachable);
   // Recordings that couldn't reach Gemini yet.
   const [waiting, setWaiting] = useState(() => waitingStore.load(email));
   // After a failed try, they are left alone until the internet or the user comes back.

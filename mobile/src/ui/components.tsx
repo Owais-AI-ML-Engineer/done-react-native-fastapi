@@ -54,13 +54,9 @@ export function Card({ onPress, onLongPress, onComplete, selected, style, childr
   style?: StyleProp<ViewStyle>;
 }) {
   const colors = useColors();
-  const look = [{ backgroundColor: colors.card, borderRadius: CARD_RADIUS, overflow: 'hidden', padding: 16 } as const, style];
-  const outline = selected && (
-    <View
-      pointerEvents="none"
-      style={[StyleSheet.absoluteFill, { borderWidth: 2, borderColor: colors.onSurface, borderRadius: CARD_RADIUS }]}
-    />
-  );
+  const look = [
+    { backgroundColor: selected ? colors.raised : colors.card, borderRadius: CARD_RADIUS, overflow: 'hidden', padding: 16 } as const, style,
+  ];
   if (!onPress) return <View style={look}>{children}</View>;
   return (
     <Pressable
@@ -73,7 +69,6 @@ export function Card({ onPress, onLongPress, onComplete, selected, style, childr
       style={look}
     >
       {children}
-      {outline}
     </Pressable>
   );
 }

@@ -191,7 +191,7 @@ export function LoginScreen({ owner, onLoggedIn, onSkip }: {
           <Button kind="text" label="Send a new code" color={colors.secondary} onPress={sendAgain} disabled={working} />
         )}
       </ScrollView>
-      {owner === null && (mode === 'logIn' || mode === 'signUp') && (
+      {keyboard === 0 && owner === null && (mode === 'logIn' || mode === 'signUp') && (
         <Row style={{ justifyContent: 'center' }}>
           <Txt color={colors.secondary}>{mode === 'logIn' ? 'New here?' : 'Already have an account?'}</Txt>
           <Button

@@ -6,6 +6,8 @@ declare class DonePhone extends NativeModule<{
 }> {
   chooseGoogleAccount(clientId: string, nonceHash: string): Promise<{ email: string; idToken: string }>;
   installUpdate(url: string): Promise<void>;
+  /** Asks where to save [text] as a file. False when the user cancels. */
+  saveFile(name: string, text: string): Promise<boolean>;
   /** What was chosen in the menu of the app's icon, only once. */
   takeStart(): 'speak' | 'type' | null;
 }

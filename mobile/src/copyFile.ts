@@ -1,15 +1,11 @@
 import { File } from 'expo-file-system';
-import { ResultCode, startActivityAsync } from 'expo-intent-launcher';
+
+import DonePhone from '../modules/done-phone';
 
 /** Asks where to save [text] as a file. Null if the user cancels, false if it could not be saved. */
 export async function saveFile(name: string, text: string): Promise<boolean | null> {
   try {
-    const { resultCode, data } = await startActivityAsync('android.intent.action.CREATE_DOCUMENT', {
-      category: 'android.intent.category.OPENABLE', type: 'application/json', extra: { 'android.intent.extra.TITLE': name },
-    });
-    if (resultCode !== ResultCode.Success || !data) return null;
-    await new File(data).write(text);
-    return true;
+    return (await DonePhone.saveFile(name, text)) || null;
   } catch {
     return false;
   }

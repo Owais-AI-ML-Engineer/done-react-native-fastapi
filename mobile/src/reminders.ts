@@ -51,11 +51,14 @@ export function planReminders(tasks: Task[]): Promise<unknown> {
   return last;
 }
 
+/** The task of a reminder. Its name always has it; while the app is closed, the content comes without it. */
+const taskOf = (identifier: string) => Number(identifier.split(':')[1]);
+
 /** Does what a button of a reminder says. Doing it twice changes nothing more. */
 async function answer({ actionIdentifier, notification }: Notifications.NotificationResponse) {
-  const { identifier, content } = notification.request;
+  const { identifier } = notification.request;
   const { tasks } = taskStore.load();
-  const task = tasks.find((t) => t.id === content.data?.task && isOpen(t));
+  const task = tasks.find((t) => t.id === taskOf(identifier) && isOpen(t));
   if (actionIdentifier === 'complete' && task) {
     taskStore.change(toggled(task, tasks, Date.now()));
     await planReminders(taskStore.load().tasks);
