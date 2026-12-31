@@ -1,7 +1,6 @@
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import { useRef, useState } from 'react';
 import { Image, PanResponder, useWindowDimensions, View } from 'react-native';
-import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Path } from 'react-native-svg';
 
@@ -40,13 +39,33 @@ export function PhotoEditor({ picture, onCancel, onSave }: {
   const side = sideOf(crop);
   const scale = size / side;
 
-  const begin = () => {
-    start.current = crop;
-  };
-  const drag = Gesture.Pan().runOnJS(true).maxPointers(1).onStart(begin)
-    .onUpdate((e) => setCrop(changedCrop(start.current, e.translationX / size, e.translationY / size)));
-  const pinch = Gesture.Pinch().runOnJS(true).onStart(begin)
-    .onUpdate((e) => setCrop(changedCrop(start.current, 0, 0, start.current.zoom * e.scale)));
+  const latest = useRef({ crop, size });
+  latest.current = { crop, size };
+  // One finger moves the picture and two fingers zoom.
+  const fingers = useRef(0);
+  const apart = useRef(1);
+  const from = useRef({ dx: 0, dy: 0 });
+  const [touch] = useState(() =>
+    PanResponder.create({
+      onStartShouldSetPanResponder: () => true,
+      onPanResponderGrant: () => (fingers.current = 0),
+      onPanResponderMove: ({ nativeEvent: { touches } }, { dx, dy }) => {
+        const distance = touches.length < 2 ? 1 : Math.hypot(touches[0].pageX - touches[1].pageX, touches[0].pageY - touches[1].pageY);
+        if (touches.length !== fingers.current) {
+          // Starts again from here when a finger is added or lifted.
+          fingers.current = touches.length;
+          start.current = latest.current.crop;
+          apart.current = Math.max(1, distance);
+          from.current = { dx, dy };
+          return;
+        }
+        const { size: frame } = latest.current;
+        setCrop(touches.length < 2
+          ? changedCrop(start.current, (dx - from.current.dx) / frame, (dy - from.current.dy) / frame)
+          : changedCrop(start.current, 0, 0, (start.current.zoom * distance) / apart.current));
+      },
+    }),
+  );
 
   async function work(run: () => Promise<void>) {
     setWorking(true);
@@ -81,9 +100,8 @@ export function PhotoEditor({ picture, onCancel, onSave }: {
         <Button kind="text" label="Save" onPress={save} disabled={working} />
       </PageBar>
       <View style={{ flex: 1, padding: 16, gap: 20, alignItems: 'center', justifyContent: 'center' }}>
-        <GestureDetector gesture={Gesture.Simultaneous(drag, pinch)}>
           <View
-            collapsable={false}
+            {...touch.panHandlers}
             accessible
             accessibilityLabel="Your photo"
             style={{ width: size, height: size, borderRadius: CARD_RADIUS, overflow: 'hidden' }}
@@ -105,7 +123,6 @@ export function PhotoEditor({ picture, onCancel, onSave }: {
               <Circle cx={r} cy={r} r={r - 1} stroke={colors.onSurface} strokeWidth={1} fill="none" />
             </Svg>
           </View>
-        </GestureDetector>
         <Secondary>Drag to move. Pinch or slide to zoom.</Secondary>
         <Row style={{ gap: 12 }}>
           <ZoomSlider crop={crop} onChange={(zoom) => setCrop((old) => changedCrop(old, 0, 0, zoom))} />

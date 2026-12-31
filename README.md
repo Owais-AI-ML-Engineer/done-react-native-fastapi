@@ -1,36 +1,90 @@
-# Done (React Native + FastAPI)
+# Done: say it, and it becomes a task
 
-Speak or type a task, and Gemini turns it into a title, a description and a priority. This is the
-rewrite of the Kotlin app. It has one server for login, sync and AI, and uses Supabase as the database.
+Speak or type what you have to do. Gemini writes the task: a short title, points, a priority, a group,
+how often it repeats and when to remind you. You only confirm it.
 
-- `mobile/`: the Android app (React Native with Expo)
-- `backend/`: the server (FastAPI). It stores no API keys and needs no secret key.
+- **`mobile/`**: the Android app, in React Native (Expo) and TypeScript
+- **`backend/`**: the server, in Python with FastAPI and PostgreSQL
 
-**Status:** paused on 2026-12-26 at version 2.0.0. The phone uses the Kotlin app 1.5.0. This app needs
-its server online before anyone can use it away from the developer's computer.
+## What it does
 
-## Server
+- One request can become several tasks, or be added to a task that you already have
+- Routine (every day, every week, or on a weekday) and one-off tasks, never mixed
+- Reminders with "Complete" and "In 1 hour"
+- Slide a task to the right to complete it, with undo
+- Groups, a priority matrix, a dashboard, and a history calendar for every routine
+- Works offline: changes are synced later, and recordings wait until there is internet
+- Several accounts, each with its own tasks, API keys, name and photo
+- Save all tasks in one file and bring them back
 
-Copy `.env.example` to `.env` and fill it in. Then, in `backend/`:
+## How it is built
+
+```mermaid
+flowchart LR
+    app["Android app<br/>React Native"] -- "HTTPS, JSON" --> core
+    subgraph server["One FastAPI server"]
+        core["core<br/>config, database, security, middleware"] --> users & tasks & reminders & ai
+        tasks --> users
+        tasks --> reminders
+        ai
+    end
+    users & tasks & reminders --> db[(PostgreSQL)]
+    ai --> gemini["Gemini API"]
+```
+
+The backend is a **modular monolith**: one server and one database, but every feature keeps to itself.
+
+```
+backend/app/
+├── main.py            puts the features together
+├── core/              what all features share
+└── features/
+    ├── users/         accounts, sessions, API keys
+    ├── tasks/         tasks and sync
+    ├── reminders/     times of reminders
+    └── ai/            speech and text to tasks (no tables)
+```
+
+In a feature, `router.py` handles requests, `schemas.py` checks data, `service.py` has the rules,
+`repository.py` talks to the database and `models.py` describes its tables. Features use only the
+`service.py` of each other, so one of them could later become a server of its own.
+
+**Sync:** the phone sends only what changed and gets only what is new since its last visit. Of two
+changes to the same task, the newest wins. Deleted tasks are remembered, so that they don't come back.
+
+**Security:** passwords are hashed with Argon2, saved API keys are encrypted, refresh tokens work once
+and are stored only as hashes, and too many wrong passwords lock the login for a while.
+
+## Run the server
+
+With Docker, in `backend/`: copy `.env.example` to `.env`, fill it in, and then
+
+    docker compose up --build
+
+Without Docker you need Python 3.11 and PostgreSQL. In `backend/`:
 
     python -m venv .venv
-    .venv/Scripts/pip install -r requirements-dev.txt
-    .venv/Scripts/python -m pytest
+    .venv/Scripts/pip install -r requirements.txt
+    .venv/Scripts/python -m alembic upgrade head
     .venv/Scripts/python -m uvicorn app.main:create_app --factory --port 8000
 
-The database table and rules are the same as in the Kotlin app (`supabase.sql` there).
+All requests can be tried at `http://localhost:8000/docs`. The tests need an empty database:
 
-## App
+    TEST_DATABASE_URL=postgresql+psycopg://user:password@localhost/done_test .venv/Scripts/python -m pytest
 
-Copy `.env.example` to `.env` and fill it in. Then, in `mobile/`:
+## Run the app
+
+You need Node 24, Java 17 and the Android SDK. Copy `.env.example` to `.env`. Then, in `mobile/`:
 
     npm install
     npm test
     npm run typecheck
-    npx expo prebuild --platform android --clean --no-install
-    android/gradlew -p android assembleRelease -PreactNativeArchitectures=arm64-v8a
+    DONE_TEST=1 DONE_HTTP=1 npx expo prebuild --platform android --clean --no-install
+    DONE_TEST=1 DONE_HTTP=1 android/gradlew -p android assembleRelease
 
-- `DONE_TEST=1` builds a separate "Done Test" app. Google login doesn't work in it.
-- `DONE_HTTP=1` allows a server without https, for testing only.
-- The release key stays outside the project, in `Done-signing-key` in the user's home folder.
-- Still to test: voice, Google login, profile photo, and the update notice.
+- `EXPO_PUBLIC_API_URL` is the address of the server. `10.0.2.2` is this computer, seen from the emulator.
+- `DONE_TEST=1` builds a separate test app, and `DONE_HTTP=1` allows a server without https. Leave both
+  out for an app that others use, and put the server behind https.
+- The app needs a Gemini API key, which you enter in Settings. It is free at
+  [Google AI Studio](https://aistudio.google.com/apikey).
+- Google login appears only if `EXPO_PUBLIC_GOOGLE_CLIENT_ID` is set.

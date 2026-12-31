@@ -1,6 +1,5 @@
 import { useRef, useState, type ReactNode } from 'react';
-import { Animated, StyleSheet, View } from 'react-native';
-import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import { Animated, PanResponder, StyleSheet, View } from 'react-native';
 
 import { Txt } from './components.tsx';
 import { Icon } from './icons.tsx';
@@ -30,7 +29,6 @@ export function SwipeToComplete({ enabled, blocked, onBlocked, onComplete, child
     Animated.timing(offset, { toValue, duration: 200, useNativeDriver: true }).start(({ finished }) => finished && then());
 
   function letGo() {
-    if (leaving.current) return;
     if (blocked && at.current >= LITTLE) onBlocked();
     leaving.current = !blocked && at.current > width.current / 2;
     if (!leaving.current) return slideTo(0, () => setMoved(false));
@@ -45,47 +43,45 @@ export function SwipeToComplete({ enabled, blocked, onBlocked, onComplete, child
     });
   }
 
+  const latest = useRef({ enabled, blocked, letGo });
+  latest.current = { enabled, blocked, letGo };
   // Only a pull to the right belongs to the card; a swipe to the left changes the page.
-  const pull = Gesture.Pan()
-    .runOnJS(true)
-    .enabled(enabled)
-    .activeOffsetX(8)
-    .failOffsetX(-6)
-    .failOffsetY([-12, 12])
-    .onStart(() => {
-      if (!leaving.current) setMoved(true);
-    })
-    .onUpdate(({ translationX }) => {
-      if (leaving.current) return;
-      at.current = Math.min(Math.max(translationX - 8, 0), blocked ? LITTLE : width.current);
-      offset.setValue(at.current);
-    })
-    .onFinalize((_, success) => {
-      if (!success) at.current = 0;
-      letGo();
-      at.current = 0;
-    });
+  const [pull] = useState(() =>
+    PanResponder.create({
+      onMoveShouldSetPanResponder: (_, { dx, dy }) =>
+        latest.current.enabled && !leaving.current && dx > 8 && dx > 2 * Math.abs(dy),
+      onPanResponderTerminationRequest: () => false,
+      onPanResponderGrant: () => setMoved(true),
+      onPanResponderMove: (_, { dx }) => {
+        at.current = Math.min(Math.max(dx, 0), latest.current.blocked ? LITTLE : width.current);
+        offset.setValue(at.current);
+      },
+      onPanResponderRelease: () => latest.current.letGo(),
+      onPanResponderTerminate: () => {
+        at.current = 0;
+        latest.current.letGo();
+      },
+    }),
+  );
 
   return (
-    <GestureDetector gesture={pull}>
-      <View
-        collapsable={false}
-        onLayout={(e) => (width.current = e.nativeEvent.layout.width)}
-        style={{ borderRadius: CARD_RADIUS, overflow: 'hidden' }}
-      >
-        {moved && !blocked && (
-          <View
-            style={[
-              StyleSheet.absoluteFill,
-              { flexDirection: 'row', alignItems: 'center', gap: 8, paddingLeft: 20, backgroundColor: colors.track },
-            ]}
-          >
-            <Icon name="check" />
-            <Txt bold="500">Done</Txt>
-          </View>
-        )}
-        <Animated.View style={{ transform: [{ translateX: offset }] }}>{children}</Animated.View>
-      </View>
-    </GestureDetector>
+    <View
+      {...pull.panHandlers}
+      onLayout={(e) => (width.current = e.nativeEvent.layout.width)}
+      style={{ borderRadius: CARD_RADIUS, overflow: 'hidden' }}
+    >
+      {moved && !blocked && (
+        <View
+          style={[
+            StyleSheet.absoluteFill,
+            { flexDirection: 'row', alignItems: 'center', gap: 8, paddingLeft: 20, backgroundColor: colors.track },
+          ]}
+        >
+          <Icon name="check" />
+          <Txt bold="500">Done</Txt>
+        </View>
+      )}
+      <Animated.View style={{ transform: [{ translateX: offset }] }}>{children}</Animated.View>
+    </View>
   );
 }

@@ -2,8 +2,7 @@ import { useNetworkState } from 'expo-network';
 import * as Notifications from 'expo-notifications';
 import { setStatusBarStyle } from 'expo-status-bar';
 import { useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
-import { AppState, Pressable, ScrollView, ToastAndroid, useColorScheme, View, type TextInput } from 'react-native';
-import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { AppState, Pressable, ToastAndroid, useColorScheme, View, type TextInput } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import DonePhone from '../modules/done-phone';
@@ -29,6 +28,7 @@ import { Composer, type Voice } from './ui/Composer.tsx';
 import { Dashboard } from './ui/Dashboard.tsx';
 import { Icon, type IconName } from './ui/icons.tsx';
 import { AccountCard, AccountChooser, LoginScreen } from './ui/Login.tsx';
+import { Pager } from './ui/Pager.tsx';
 import { Avatar, ProfileScreen } from './ui/Profile.tsx';
 import { SettingsScreen } from './ui/Settings.tsx';
 import { AddToSheet, ManySheet, ReminderSheet, SameTaskSheet, TaskSheet } from './ui/Sheets.tsx';
@@ -62,7 +62,7 @@ export function App() {
   const colors = dark ? COLORS.dark : COLORS.light;
   useEffect(() => setStatusBarStyle(dark ? 'light' : 'dark'), [dark]);
   return (
-    <GestureHandlerRootView style={{ flex: 1, backgroundColor: colors.background }}>
+    <View style={{ flex: 1, backgroundColor: colors.background }}>
       <SafeAreaProvider>
         <ColorsContext value={colors}>
           <TextContext value={settings.textSize}>
@@ -77,7 +77,7 @@ export function App() {
           </TextContext>
         </ColorsContext>
       </SafeAreaProvider>
-    </GestureHandlerRootView>
+    </View>
   );
 }
 
@@ -134,8 +134,6 @@ function Main({ settings, onSettings, onAccountChange }: {
   const covered = page !== undefined || showLogin || showWelcome;
 
   const [tab, setTab] = useState(TASKS);
-  const pager = useRef<ComponentRef<typeof ScrollView>>(null);
-  const [width, setWidth] = useState(0);
   const [period, setPeriod] = useState<Period>('week');
   const [category, setCategory] = useState<Category | null>(null); // The matrix card opened from the dashboard
   const [group, setGroup] = useState<string | null>(null); // The group opened; empty for tasks without a group
@@ -532,7 +530,6 @@ function Main({ settings, onSettings, onAccountChange }: {
     setTab(next);
     goBack();
     stopSelecting();
-    pager.current?.scrollTo({ x: next * width, animated: false });
   }
 
   // What was chosen in the menu of the app's icon.
@@ -714,23 +711,7 @@ function Main({ settings, onSettings, onAccountChange }: {
             />
           )}
           {/* A swipe changes the page, except inside a group or while tasks are being selected. */}
-          <ScrollView
-            ref={pager} horizontal pagingEnabled showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled"
-            overScrollMode="never" scrollEnabled={!inside && selected.length === 0} style={{ flex: 1 }}
-            onLayout={(e) => {
-              const wide = e.nativeEvent.layout.width;
-              if (wide === 0 || wide === width) return;
-              setWidth(wide);
-              requestAnimationFrame(() => pager.current?.scrollTo({ x: tab * wide, animated: false }));
-            }}
-            onMomentumScrollEnd={(e) => width > 0 && setTab(Math.round(e.nativeEvent.contentOffset.x / width))}
-          >
-            {TABS.map(({ label }, index) => (
-              <View key={label} style={{ width }} importantForAccessibility={index === tab ? 'auto' : 'no-hide-descendants'}>
-                {width > 0 && Math.abs(index - tab) <= 1 && show(index)}
-              </View>
-            ))}
-          </ScrollView>
+          <Pager page={tab} count={TABS.length} enabled={!inside && selected.length === 0} onPage={setTab} show={show} />
           {message && <Snackbar message={message} onClose={() => setMessage(null)} />}
         </View>
         <View style={{ paddingBottom: keyboard || insets.bottom }}>
