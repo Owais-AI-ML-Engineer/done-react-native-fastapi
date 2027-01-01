@@ -267,9 +267,20 @@ def intent():
     return 192, out
 
 
+def supabase():
+    """What Supabase could do, and what it does here."""
+    out = text(0, 90, "Supabase offers", "b", "start") + text(0, 190, "Done uses", "b", "start")
+    for i, (job, mine, fill) in enumerate([("Login", "my own FastAPI", "users"), ("API", "my own FastAPI", "users"),
+                                           ("Database", "Supabase", "data")]):
+        x = 176 + i * 232
+        out += text(x + 110, 20, job) + rect(x, 48, 220, 72, "grey") + text(x + 110, 90, "ready-made", "p2")
+        out += rect(x, 148, 220, 72, fill) + text(x + 110, 190, mine, "c")
+    return 220, out
+
+
 def roadmap():
     steps = [("Ready", "Docker", "server and database", "start with one command", "reminders"),
-             ("Next", "Vercel", "online, with a", "hosted PostgreSQL", "tasks"),
+             ("Next", "Vercel", "server online, with", "the database on Supabase", "tasks"),
              ("Later", "Kubernetes", "several servers, from about", "10,000 users a day", "grey")]
     out = ""
     for i, (when, name, a, b, fill) in enumerate(steps):
@@ -315,4 +326,5 @@ if __name__ == "__main__":
     page("stack", "Front end, back end, database, AI, security and quality", stack)
     page("ladder", "Done uses rules and a small LLM, but no classical machine learning and no agents", ladder)
     page("intent", "The LLM only understands the words, and code does all other jobs", intent)
+    page("supabase", "Login and API are my own FastAPI code, and only the database is Supabase", supabase)
     page("roadmap", "Docker is ready, Vercel is next, Kubernetes comes with many users", roadmap)

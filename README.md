@@ -196,6 +196,22 @@ The app works offline and sends its changes later. If two phones change the same
 <br>
 <br>
 
+## Why Supabase
+
+**Supabase can handle login, API and database. Done uses it only for the database.**
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/supabase-dark.svg">
+  <img alt="Supabase offers login, API and database. In Done, login and API are my own FastAPI code, and the database is Supabase" src="docs/images/supabase-light.svg" width="100%">
+</picture>
+
+I built the login and the API myself, so that I control every rule. Online, Supabase will host the PostgreSQL database, which is free to start with and needs no server of my own.
+
+It is normal PostgreSQL, so Done can move to another host at any time. All tables are closed to the public API of Supabase, and only the backend can read them.
+
+<br>
+<br>
+
 ## Deployment
 
 <picture>
