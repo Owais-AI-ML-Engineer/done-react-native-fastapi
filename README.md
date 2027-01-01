@@ -1,318 +1,291 @@
+# Done
+
+**An AI-assisted Android task manager built around Minimum Sufficient Intelligence.**
+
+Capture tasks in natural language, organize priorities, set reminders and manage your day. Speak or type in English, Hindi or a mixture of both, review the suggested tasks, and confirm before saving.
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/hero-dark.svg">
-  <img alt="Done: Remind me to wash my bike on Sunday at 3 becomes a task with a title, a group and a reminder" src="docs/images/hero-light.svg" width="100%">
+  <img src="docs/images/hero-light.svg" alt="Natural language becomes a structured task" width="100%">
 </picture>
 
-**Done is an AI to-do app for Android.** Say what you have to do, in English, Hindi or a mix of both. A language model writes a clear title, picks the group and the priority, and sets the reminder if you ask for one. You only confirm.
-
-**The backend is built with Python and FastAPI.** It is a modular monolith: one server with four separate features and one PostgreSQL database.
+[Download / releases](https://github.com/Owais-AI-ML-Engineer/done-react-native-fastapi/releases) · [Architecture](#architecture) · [Engineering decisions](#minimum-sufficient-intelligence) · [Getting started](#getting-started)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/screens-dark.svg">
-  <img alt="Three pages of the app: the tasks of today, checking a new task before it is saved, and the dashboard" src="docs/images/screens-light.svg" width="100%">
+  <img src="docs/images/screens-light.svg" alt="Task list, task confirmation and dashboard" width="100%">
 </picture>
 
-<br>
-<br>
+## What Done does
 
-## Why a modular monolith
+- Voice and text capture, including multiple tasks in one request.
+- Suggested titles, descriptions, categories, groups, priorities and reminders.
+- Recurring tasks, task completion, search and productivity insights.
+- Suggestions to extend existing tasks instead of creating unnecessary duplicates.
+- Local task storage, offline workflows and optional account synchronization.
+- Configurable Gemini models and user-provided API keys.
 
-**It keeps the features apart like microservices, and stays as easy to run as one program.** It is the only option that gives Done all four things it needs.
+## Minimum Sufficient Intelligence
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/modular-dark.svg">
-  <img alt="A simple monolith has no clear borders, microservices are harder to run, and a modular monolith gives Done all four things it needs" src="docs/images/modular-light.svg" width="100%">
-</picture>
+**The LLM interprets. The application executes. The user remains in control.**
 
-**Why not microservices?** A task and its reminder belong together. Here, both are saved in one step, or not at all. With separate servers, one could be saved while the other fails, and one developer would have to run four servers.
+My initial approach relied heavily on LLM calls for task operations. I redesigned the application to keep predictable operations in deterministic code and reserve model inference for natural-language understanding.
 
-**Why not a simple monolith?** Without borders, a change in one feature can break another. Here, a feature may use only the `service.py` and `schemas.py` of another one, never its tables. [A test](backend/tests/test_app.py) fails if somebody breaks this rule.
-
-**What is the price?** All features share one server, so they grow together. If `ai` gets too busy one day, it can move out first, because it has no tables.
-
-<br>
-
-<details>
-<summary>The folders</summary>
-
-```
-backend/app/
-├── main.py            puts the features together
-├── core/              settings, database, security, errors
-└── features/
-    ├── users/         accounts, sessions, API keys
-    ├── tasks/         tasks and sync
-    ├── reminders/     times of reminders
-    └── ai/            speech and text to tasks (no tables)
+```mermaid
+flowchart LR
+    A["Rules & logic"] --> B["Classical ML"]
+    B --> C["Smaller LLMs"]
+    C --> D["Larger LLMs"]
+    D --> E["AI agents"]
 ```
 
-</details>
+*Conceptual decision ladder: start with the simplest sufficient approach and increase complexity only when justified. Done currently uses rules and LLMs; classical ML and autonomous agents are not claimed as implemented.*
 
-<br>
-<br>
+| Responsibility | Implementation |
+| --- | --- |
+| Interpret ambiguous language and extract task details | Gemini |
+| Parse simple structured text when AI is unavailable | Local rule-based parser |
+| Validate suggestions and resolve task references | Application logic |
+| Confirm, create, edit, delete and complete tasks | User interface and deterministic logic |
+| Persist data, synchronize and schedule reminders | Application and database logic |
+| Choose models and handle eligible failures | Rule-based routing |
+
+```mermaid
+flowchart TD
+    A["User input"] --> B{"Capture method"}
+    B -->|Manual entry| D["Task editor"]
+    B -->|AI-assisted text or audio| C["Gemini: structured suggestions"]
+    C --> D
+    B -->|Local text fallback| F["Rule-based parser"]
+    F --> D
+    D --> E{"User confirms?"}
+    E -->|Yes| G["Save using application logic"]
+    E -->|No| H["Edit or discard"]
+```
 
 ## Architecture
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/architecture-dark.svg">
-  <img alt="The phone app talks to one FastAPI server with the features users, tasks, ai and reminders. The server talks to PostgreSQL and the Gemini API." src="docs/images/architecture-light.svg" width="100%">
+  <img src="docs/images/architecture-light.svg" alt="React Native client, FastAPI modules, PostgreSQL and Gemini" width="100%">
 </picture>
 
-Each feature has its own colour, the same as in the picture above. An arrow inside the server means "uses".
+The Android client uses React Native, TypeScript and Expo, with a small native Kotlin integration. FastAPI exposes REST endpoints and integrates with PostgreSQL and Gemini. The client maintains local SQLite data.
 
-The phone never talks to the database or to Gemini. Every request goes through the backend, which checks who is asking and what was sent.
+### Why a modular monolith?
 
-<br>
-<br>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/modular-dark.svg">
+  <img src="docs/images/modular-light.svg" alt="Comparison of monolithic, modular monolithic and microservice architectures" width="100%">
+</picture>
 
-## How it works
+A single deployable backend keeps operations simple for a solo developer, while feature boundaries separate responsibilities. Related task and reminder changes can share a database transaction without distributed coordination.
 
-### 1. Every request takes the same path
+| Module | Responsibility |
+| --- | --- |
+| Users | Accounts, sessions and encrypted API-key synchronization |
+| Tasks | Task persistence and synchronization |
+| Reminders | Reminder data and scheduling rules |
+| AI | Natural-language interpretation and model integration |
+
+The [architecture tests](backend/tests/test_app.py) help enforce module boundaries. If independent scaling becomes necessary, the stateless AI integration is a candidate for extraction.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/request-dark.svg">
-  <img alt="One task on its way through router, schema, service and repository to PostgreSQL" src="docs/images/request-light.svg" width="100%">
+  <img src="docs/images/request-light.svg" alt="Router, schema, service, repository and database request flow" width="100%">
 </picture>
 
-Each station has one job, so a rule can change without touching the SQL, and the other way round. `ai` has no tables: it goes from the schema to Gemini.
+## LLM engineering
 
-<br>
-
-### 2. From voice or text to a task
+### One inference request, multiple outputs
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/ways-dark.svg">
-  <img alt="Speech or text goes to Gemini in one request and comes back as tasks to check" src="docs/images/ways-light.svg" width="100%">
+  <img src="docs/images/ways-light.svg" alt="Audio or text becomes structured task suggestions" width="100%">
 </picture>
 
-Gemini listens to the recording itself, so there is no separate speech-to-text service. Settings can switch to the voice typing of the phone. Without internet, a recording waits on the phone and is sent later.
+Gemini can interpret audio directly, avoiding a separate transcription API call in the Gemini capture path. It returns structured task suggestions rather than executing database operations. The backend validates the response, and the user reviews the result before saving.
 
-<br>
-
-### 3. Phones stay in sync
-
-The app works offline and sends its changes later. The backend gives every change a number, so a phone gets only what is new to it. If two phones change the same task, the newest change wins.
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/sync-dark.svg">
-  <img alt="Three steps: all are at 7, phone 1 and the server move to 8, phone 2 asks and moves to 8" src="docs/images/sync-light.svg" width="100%">
-</picture>
-
-<br>
-
-### 4. Everything belongs to one user
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/tables-dark.svg">
-  <img alt="Tasks, sessions, API keys, sync states and email codes belong to one user, and reminders belong to a task" src="docs/images/tables-light.svg" width="100%">
-</picture>
-
-Every table carries the id of its user, so the data of two accounts never mixes.
-
-<br>
-<br>
-
-## Models and tokens
-
-### 1. Model routing
+### Model routing and fallback
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/routing-dark.svg">
-  <img alt="Automatic starts with the fastest model, and low latency means minimal thinking" src="docs/images/routing-light.svg" width="100%">
+  <img src="docs/images/routing-light.svg" alt="Rule-based model selection and thinking settings" width="100%">
 </picture>
 
-The routing follows simple rules and needs no extra AI request. The first model is the fastest one, or the one chosen in Settings.
+The default model order configured in the code is:
 
-<br>
-
-### 2. Model fallback
+```mermaid
+flowchart LR
+    A["Gemini 3.5 Flash-Lite"] -->|Eligible failure| B["Gemini 3.6 Flash"]
+    B -->|Eligible failure| C["Gemini 3.1 Flash-Lite"]
+```
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/fallback-dark.svg">
-  <img alt="Key 1: the first model is busy, the second one answers, the rest is not needed. Below: what happens after each kind of problem" src="docs/images/fallback-light.svg" width="100%">
+  <img src="docs/images/fallback-light.svg" alt="Bounded model and API key fallback" width="100%">
 </picture>
 
-Each pair of key and model gets **at most one try**, so there are no endless retries. A busy pair is left out for 60 seconds, which saves time for the next request.
+Users can select a model or use automatic routing. Each key/model pair is attempted at most once per request; eligible transient failures trigger a 60-second cooldown for that pair. Invalid credentials are skipped, and successful responses stop the fallback sequence. Model identifiers reflect the source configuration, not a guarantee of provider availability.
 
-<br>
+### Token and cost optimization
 
-### 3. Fewer tokens
+| Technique | Benefit |
+| --- | --- |
+| Deterministic task operations | No inference needed for ordinary CRUD |
+| Combined audio interpretation and extraction | Avoids a separate transcription request |
+| Structured JSON output | Predictable, machine-readable responses |
+| Compact few-shot instructions | Communicates behavior with examples |
+| Stateless requests | Avoids sending a growing chat history |
+| Numbered task references | Avoids sending full task records |
+| Conditional transcript output | Omits transcription for typed input |
+| Minimal thinking by default | Limits reasoning overhead where supported |
+| Local parser | Provides a non-LLM fallback for simple text |
+
+```mermaid
+flowchart LR
+    A["Manual create / edit / delete"] --> B["0 LLM calls"]
+    C["AI-assisted capture"] --> D["1 successful inference in the normal path"]
+    D --> E["Additional attempts only when needed"]
+```
+
+*Call counts describe the design, not measured cost savings. Fallbacks can increase usage.*
+
+The application displays provider-reported token usage and successful response counts. Users bring their own Gemini API keys and may use available free-tier quotas, subject to provider eligibility, limits and terms. Multiple keys support legitimate credential management and resilience, not quota circumvention.
+
+**Further optimization:** narrow the open-task context before inference as task collections grow. Current code sends compact titles but can include up to 5,000 open tasks.
+
+Source: [Gemini integration](backend/app/features/ai/gemini.py) · [Prompt](backend/app/features/ai/prompt.py) · [Local parser](mobile/src/logic/speechParser.ts)
+
+## Data and reliability
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/tokens-dark.svg">
-  <img alt="One request instead of four, and six ways to save tokens" src="docs/images/tokens-light.svg" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/sync-dark.svg">
+  <img src="docs/images/sync-light.svg" alt="Incremental synchronization between devices and server" width="100%">
 </picture>
 
-- **One request does everything.** It listens, writes the title, and finds the group, the priority and the reminder.
-
-- **Only what is needed is asked.** The spoken words come back only for a recording, never for typed text.
-
-- **A short instruction.** Examples replace long explanations, about 570 words in total.
-
-- **The count is visible.** The app shows the requests and tokens that Gemini itself reported.
-
-<br>
-
-<details>
-<summary>All techniques, and where they are in the code</summary>
-
-| Technique | What it does | Where |
-| :--- | :--- | :--- |
-| Structured output | Gemini fills in a JSON schema, and the backend checks it again | [`gemini.py`](backend/app/features/ai/gemini.py) |
-| Minimal thinking | `thinking_level` is `minimal`, and `medium` only for best accuracy | [`gemini.py`](backend/app/features/ai/gemini.py) |
-| Short references | Open tasks are sent as "1. Wash Bike", and Gemini answers with the number | [`gemini.py`](backend/app/features/ai/gemini.py) |
-| No history | Every request stands alone, and `store` is off | [`gemini.py`](backend/app/features/ai/gemini.py) |
-| Few-shot examples | Short examples in the instruction, also in Hindi | [`prompt.py`](backend/app/features/ai/prompt.py) |
-| Parser without AI | Typed text still becomes a task without a key, or if Gemini fails | [`speechParser.ts`](mobile/src/logic/speechParser.ts) |
-| Small recordings | AAC, 16 kHz, one channel, 32 kbit/s: a quick upload, but not fewer tokens | [`voice.ts`](mobile/src/voice.ts) |
-
-</details>
-
-<br>
-<br>
-
-## App size
+Local storage supports offline task workflows. The server uses a synchronization cursor to return incremental changes, with newer task changes winning conflicts.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/size-dark.svg">
-  <img alt="What the 27 MB of the app consist of, and four ways to keep it small" src="docs/images/size-light.svg" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/tables-dark.svg">
+  <img src="docs/images/tables-light.svg" alt="Relationships between users, tasks, reminders and account data" width="100%">
 </picture>
 
-The app file is 27 MB. Most of it is React Native itself, and the code of Done is only 1.9 MB. Few extra libraries are used: there is no package for navigation or for ready-made buttons.
+Security mechanisms include Argon2 password hashing, JWT access tokens, rotating refresh tokens, Fernet encryption for synchronized API keys and schema validation. These are implemented safeguards, not a claim of a completed security audit.
 
-<br>
-<br>
+## Technology stack
 
-## Tools and reasons
+| Layer | Technologies | Why |
+| --- | --- | --- |
+| Mobile | React Native, Expo, TypeScript | Cross-platform application development |
+| Android integration | Kotlin | Native device capabilities |
+| Backend | Python, FastAPI, Uvicorn | Typed REST APIs and asynchronous AI requests |
+| AI | Gemini API, HTTPX | Multimodal interpretation and structured output |
+| Local data | SQLite, Expo SecureStore | Local persistence and protected credentials |
+| Server data | PostgreSQL, SQLAlchemy, Alembic | Relational data, transactions and migrations |
+| Validation | Pydantic | Explicit request and response contracts |
+| Security | Argon2, JWT, Fernet, Google authentication | Account and credential protection |
+| Testing | pytest, Node.js test runner, TypeScript | Automated checks |
+| Delivery | Docker, Docker Compose, GitHub Actions | Reproducible development and CI |
 
-| What | Tool | Why I chose it |
-| :--- | :--- | :--- |
-| Language | **Python 3.11** | The main language for AI work, and quick to read |
-| API | **FastAPI**, REST with JSON | Waits for Gemini without blocking others, checks input by itself, and writes its own documentation |
-| Database | **PostgreSQL** | Tasks, users and reminders are related. It has transactions, row locks for sync, and "insert or update if newer" in one step |
-| AI | **Gemini API** with **httpx** | Understands speech and mixed languages in one call, and answers in a fixed form |
-| Voice | **Gemini** with **expo-audio** | The model hears the recording itself, so one request is enough |
-| App | **React Native**, Expo, TypeScript | The app part of the project, with a small Kotlin module for Android |
+## Two editions
 
-<br>
+| | This repository | Native Kotlin edition |
+| --- | --- | --- |
+| Client | React Native / Expo | Native Android |
+| Application backend | Python / FastAPI | No separately hosted application backend |
+| Primary goal | Full-stack LLM engineering and learning | Personal on-device task management |
+| AI | Cloud Gemini | Cloud AI requires connectivity |
 
-**Security**
+The native edition is a separate implementation intended for personal use. Its repository link and release details will be added once confirmed.
 
-| What | Tool | Why I chose it |
-| :--- | :--- | :--- |
-| Passwords | **Argon2** | Slow to guess, and can't be turned back |
-| Login | **JWT** and refresh tokens | A short pass for one hour, and a long one that is replaced at every use |
-| Saved API keys | **Fernet** encryption | The database alone can't reveal them |
+## Deployment and scalability
 
-<br>
+Docker and Docker Compose are already included. Public backend deployment is planned; Vercel is being considered alongside container-compatible hosting.
+
+```mermaid
+flowchart LR
+    A["Local Docker"] --> B["Hosted API + PostgreSQL"]
+    B --> C["Measure traffic and latency"]
+    C --> D["Replicas / load balancing if needed"]
+    D --> E["Evaluate Kubernetes or service extraction"]
+```
+
+Scaling decisions will be based on measured concurrency, latency, resource utilization and reliability requirements, not an arbitrary registered-user threshold. Kubernetes is a future option, not a current dependency.
+
+## Getting started
+
+### 1. Start the backend
+
+Copy `backend/.env.example` to `backend/.env` and configure the required secrets.
+
+```bash
+cd backend
+docker compose up --build
+```
+
+API documentation: `http://localhost:8000/docs`.
+
+### 2. Run the Android app
+
+Install Node.js, Java and the Android SDK. Copy `mobile/.env.example` to `mobile/.env` and configure `EXPO_PUBLIC_API_URL` to point to your backend.
+
+```bash
+cd mobile
+npm ci
+npm run android
+```
+
+For the Android emulator, the host machine is usually reachable at `10.0.2.2`. For public builds, use HTTPS.
+
+### 3. Configure AI
+
+Create an eligible Gemini API key in [Google AI Studio](https://aistudio.google.com/apikey) and enter it in Settings. Try a voice or text request, review the suggestions and confirm.
+
+### 4. Download
+
+Check [GitHub Releases](https://github.com/Owais-AI-ML-Engineer/done-react-native-fastapi/releases) for published APKs when available. A compatible backend is required for server-dependent features.
 
 <details>
-<summary>More tools: data checks, database access, tests, Docker</summary>
+<summary>Development and testing</summary>
 
-| What | Tool | Why I chose it |
-| :--- | :--- | :--- |
-| Checking data | **Pydantic** | Wrong input is refused before it reaches a rule or a table |
-| Database access | **SQLAlchemy 2** | Tables as typed Python classes, and values never become part of the SQL text |
-| Database changes | **Alembic** | Every change of the tables is a file with a version |
-| Tests | **pytest**, GitHub Actions | 72 backend and 43 app tests run on every push, against a real PostgreSQL |
-| Packaging | **Docker Compose** | Server and database start with one command |
+```text
+backend/
+  app/
+    core/
+    features/
+      ai/
+      reminders/
+      tasks/
+      users/
+  migrations/
+  tests/
+mobile/
+  src/
+    logic/
+    ui/
+  modules/done-phone/
+  tests/
+docs/images/
+```
+
+Backend tests require a dedicated PostgreSQL test database configured through `TEST_DATABASE_URL`.
+
+```bash
+cd backend
+python -m pytest
+```
+
+```bash
+cd mobile
+npm test
+npm run typecheck
+```
+
+See the [CI workflow](.github/workflows/tests.yml) and [diagram generator](docs/pictures.py).
 
 </details>
 
-<details>
-<summary>All API requests</summary>
+---
 
-| Request | What it does | Login |
-| :--- | :--- | :---: |
-| `POST /auth/signup` · `login` · `google` | Create an account or log in | |
-| `POST /auth/code` · `confirm` · `reset` | Codes by email, new password | |
-| `POST /auth/refresh` · `logout` | Renew or end a session | |
-| `POST /tasks/sync` | Send changes and get what is new | yes |
-| `GET /reminders` | The next reminders | yes |
-| `POST /ai/tasks` | Speech or text to tasks, saves nothing | |
-| `POST /ai/key` | Check a Gemini key | |
-| `GET` `PUT /users/me/api-keys` | Load or save the encrypted keys | yes |
-| `DELETE /users/me` | Delete the account | yes |
-| `GET /health` | Is the server working? | |
-
-</details>
-
-<br>
-<br>
-
-## Use it, in this order
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/steps-dark.svg">
-  <img alt="Start the server, build the app, add a Gemini key, speak, confirm" src="docs/images/steps-light.svg" width="100%">
-</picture>
-
-### 1. Start the server
-
-In `backend/`, copy `.env.example` to `.env`, fill in the two secrets, and then:
-
-    docker compose up --build
-
-Every request can now be tried at `http://localhost:8000/docs`.
-
-<details>
-<summary>Without Docker, and running the tests</summary>
-
-You need Python 3.11 and PostgreSQL. In `backend/`:
-
-    python -m venv .venv
-    .venv/Scripts/pip install -r requirements.txt
-    .venv/Scripts/python -m alembic upgrade head
-    .venv/Scripts/python -m uvicorn app.main:create_app --factory --port 8000
-
-On Windows, `backend/start-backend.cmd` does this with a database of its own, for a phone connected with adb.
-
-The tests need an empty database:
-
-    TEST_DATABASE_URL=postgresql+psycopg://user:password@localhost/done_test .venv/Scripts/python -m pytest
-
-</details>
-
-<br>
-
-### 2. Build the app
-
-You need Node 24, Java 17 and the Android SDK. In `mobile/`, copy `.env.example` to `.env`, and then:
-
-    npm install
-    DONE_TEST=1 DONE_HTTP=1 npx expo prebuild --platform android --clean --no-install
-    DONE_TEST=1 DONE_HTTP=1 android/gradlew -p android assembleRelease -PreactNativeArchitectures=arm64-v8a
-
-<details>
-<summary>Settings and tests of the app</summary>
-
-- `EXPO_PUBLIC_API_URL` is the address of the server. `10.0.2.2` is this computer, seen from the emulator.
-- `arm64-v8a` is for phones. The emulator needs `x86_64`.
-- `DONE_TEST=1` builds a separate test app, and `DONE_HTTP=1` allows a server without https. Leave both
-  out for an app that others use, and put the server behind https.
-- Google login appears only if `EXPO_PUBLIC_GOOGLE_CLIENT_ID` is set.
-- Tests: `npm test` and `npm run typecheck`
-
-</details>
-
-<br>
-
-### 3. Add a Gemini key
-
-It is free at [Google AI Studio](https://aistudio.google.com/apikey). Enter it in the app under **Settings**.
-
-<br>
-
-### 4. Speak
-
-Tap the microphone and say what you have to do: "Buy milk, call Dad, and remind me to pay the phone bill tomorrow at 9". One request can become several tasks.
-
-<br>
-
-### 5. Confirm
-
-Check the task and save it. Slide it to the right when it's done, and pull the list down to search.
-
-<br>
-
-The pictures are drawn by [`docs/pictures.py`](docs/pictures.py).
+**Project purpose:** a hands-on learning project exploring practical LLM application engineering, deterministic business logic, modular backend architecture, inference efficiency and reliable mobile experiences.
