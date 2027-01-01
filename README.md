@@ -5,6 +5,8 @@
 
 **Done is an AI to-do app for Android.** Say or type what you have to do, in English, Hindi or a mix of both. Done turns it into a clear task, and you only confirm.
 
+I made it for my own everyday use, with the help of a friend.
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/screens-dark.svg">
   <img alt="Three pages of the app: the tasks of today, checking a new task before it is saved, and the dashboard" src="docs/images/screens-light.svg" width="100%">
@@ -194,22 +196,6 @@ The app works offline and sends its changes later. If two phones change the same
 <br>
 <br>
 
-## Two versions
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/versions-dark.svg">
-  <img alt="This project: React Native and FastAPI, for learning. Done in Kotlin: for daily use, ready to download" src="docs/images/versions-light.svg" width="100%">
-</picture>
-
-I use the Kotlin app on my own phone every day. This project does the same with a backend of its own, which I built to learn.
-
-**[Download the Kotlin app for Android](https://github.com/Owais-AI-ML-Engineer/done-app/releases/latest/download/Done.apk)** &nbsp;·&nbsp; [More about it](https://github.com/Owais-AI-ML-Engineer/done-app)
-
-The download of this version follows when its server is online.
-
-<br>
-<br>
-
 ## Deployment
 
 <picture>
@@ -218,6 +204,8 @@ The download of this version follows when its server is online.
 </picture>
 
 One server should be enough for the first few thousand users. Kubernetes only makes sense when one server is no longer enough. The 10,000 is an estimate, and measurements will decide.
+
+The app will be ready to download here as soon as its server is online.
 
 <br>
 <br>

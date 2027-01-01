@@ -190,7 +190,7 @@ def tokens():
 
 
 def size():
-    parts = [("React Native and Android libraries", 19.7, "tasks"), ("Java and Kotlin code", 3.7, "users"),
+    parts = [("React Native and Android libraries", 19.7, "tasks"), ("Android code", 3.7, "users"),
              ("the app itself", 1.9, "reminders"), ("pictures and the rest", 1.8, "ai")]
     out, x = "", 0
     for i, (name, mb, fill) in enumerate(parts):
@@ -267,20 +267,6 @@ def intent():
     return 192, out
 
 
-def versions():
-    out = rect(150, 0, 345, 372, "frame", 14) + rect(515, 0, 345, 372, "frame", 14)
-    out += text(322, 42, "This project") + text(687, 42, "Done in Kotlin")
-    rows = [("Made for", "learning and showing", "my own phone, every day", "grey"), ("App", "React Native", "Kotlin, Jetpack Compose", "tasks"),
-            ("Server", "Python, FastAPI", "Supabase", "users"), ("App size", "27 MB", "1.9 MB", "ai"),
-            ("Download", "after the deployment", "ready", "reminders")]
-    for i, (name, mine, other, fill) in enumerate(rows):
-        y = 72 + i * 58
-        out += text(0, y + 29, name, "c", "start")
-        for x, words in ((166, mine), (531, other)):
-            out += rect(x, y, 313, 46, fill, 6) + text(x + 156, y + 29, words, "p2")
-    return 372, out
-
-
 def roadmap():
     steps = [("Ready", "Docker", "server and database", "start with one command", "reminders"),
              ("Next", "Vercel", "online, with a", "hosted PostgreSQL", "tasks"),
@@ -329,5 +315,4 @@ if __name__ == "__main__":
     page("stack", "Front end, back end, database, AI, security and quality", stack)
     page("ladder", "Done uses rules and a small LLM, but no classical machine learning and no agents", ladder)
     page("intent", "The LLM only understands the words, and code does all other jobs", intent)
-    page("versions", "This project in React Native and FastAPI, next to the Kotlin app", versions)
     page("roadmap", "Docker is ready, Vercel is next, Kubernetes comes with many users", roadmap)
