@@ -236,16 +236,61 @@ def sync():
     return 264, out
 
 
-def steps():
-    names = [("1", "Start the server", "grey"), ("2", "Build the app", "grey"), ("3", "Add a Gemini key", "users"),
-             ("4", "Speak", "ai"), ("5", "Confirm", "reminders")]
+def stack():
+    tiles = [("Front end", "React Native, Expo", "TypeScript", "tasks"), ("Back end", "Python, FastAPI", "Pydantic", "users"),
+             ("Database", "PostgreSQL", "SQLAlchemy, Alembic", "data"), ("AI", "Gemini API", "three Flash models", "ai"),
+             ("Security", "Argon2, JWT", "Fernet encryption", "grey"), ("Quality", "115 automatic tests", "GitHub Actions, Docker", "reminders")]
+    out = "".join(block(i % 3 * 295, i // 3 * 136, 270, 112, fill, name, a, b) for i, (name, a, b, fill) in enumerate(tiles))
+    return 248, out
+
+
+def ladder():
+    """From the cheapest kind of intelligence to the most expensive one. Done uses the coloured ones."""
+    steps = [("Rules and logic", "save, sync, search", "used", "reminders"), ("Classical ML", "no job for it here", "not needed", "grey"),
+             ("Small LLM", "understands the words", "used", "ai"), ("AI agents", "too much for a to-do app", "not needed", "grey")]
     out = ""
-    for i, (number, name, fill) in enumerate(names):
-        x = i * 174
-        notch = f"L{x + 16},36" if i else ""
-        out += f'<path class="{fill}" d="M{x},0H{x + 150}L{x + 164},36L{x + 150},72H{x}{notch}Z"/>'
-        out += text(x + 84, 30, number, "s") + text(x + 84, 52, name, "c")
-    return 72, out
+    for i, (name, what, used, fill) in enumerate(steps):
+        x, h = i * 220, 112 + i * 44
+        out += rect(x, 244 - h, 200, h, fill) + text(x + 100, 284 - h, name) + text(x + 100, 307 - h, what, "s")
+        out += text(x + 100, 224, used, "c" if used == "used" else "s")
+    return 300, out + arrow("M0,272H852") + text(0, 298, "cheap and exact", "s", "start") + text(860, 298, "costly and harder to control", "s", "end")
+
+
+def intent():
+    """Who does which job: the LLM or plain code."""
+    jobs = ["Understand", "Save", "Change", "Delete", "Remind", "Search"]
+    out = text(0, 84, "First idea", "b", "start") + text(0, 168, "Done today", "b", "start")
+    for i, job in enumerate(jobs):
+        x = 140 + i * 122
+        out += text(x + 55, 20, job, "p2") + rect(x, 48, 110, 60, "ai", 6) + text(x + 55, 84, "LLM", "c")
+        out += rect(x, 132, 110, 60, "reminders" if i else "ai", 6) + text(x + 55, 168, "code" if i else "LLM", "c")
+    return 192, out
+
+
+def versions():
+    out = rect(150, 0, 345, 372, "frame", 14) + rect(515, 0, 345, 372, "frame", 14)
+    out += text(322, 42, "This project") + text(687, 42, "Done in Kotlin")
+    rows = [("Made for", "learning and showing", "my own phone, every day", "grey"), ("App", "React Native", "Kotlin, Jetpack Compose", "tasks"),
+            ("Server", "Python, FastAPI", "Supabase", "users"), ("App size", "27 MB", "1.9 MB", "ai"),
+            ("Download", "after the deployment", "ready", "reminders")]
+    for i, (name, mine, other, fill) in enumerate(rows):
+        y = 72 + i * 58
+        out += text(0, y + 29, name, "c", "start")
+        for x, words in ((166, mine), (531, other)):
+            out += rect(x, y, 313, 46, fill, 6) + text(x + 156, y + 29, words, "p2")
+    return 372, out
+
+
+def roadmap():
+    steps = [("Ready", "Docker", "server and database", "start with one command", "reminders"),
+             ("Next", "Vercel", "online, with a", "hosted PostgreSQL", "tasks"),
+             ("Later", "Kubernetes", "several servers, from about", "10,000 users a day", "grey")]
+    out = ""
+    for i, (when, name, a, b, fill) in enumerate(steps):
+        out += text(i * 305 + 125, 16, when, "s") + block(i * 305, 36, 250, 124, fill, name, a, b)
+        if i < 2:
+            out += arrow(f"M{i * 305 + 258},98H{i * 305 + 297}")
+    return 160, out
 
 
 def page(name, alt, picture):
@@ -281,4 +326,8 @@ if __name__ == "__main__":
     page("size", "What the 27 MB of the app consist of, and four ways to keep it small", size)
     page("tables", "Tasks, reminders, sessions, keys, sync states and email codes belong to one user", tables)
     page("sync", "Every change gets a number, and a phone asks only for what is new", sync)
-    page("steps", "Start the server, build the app, add a Gemini key, speak, confirm", steps)
+    page("stack", "Front end, back end, database, AI, security and quality", stack)
+    page("ladder", "Done uses rules and a small LLM, but no classical machine learning and no agents", ladder)
+    page("intent", "The LLM only understands the words, and code does all other jobs", intent)
+    page("versions", "This project in React Native and FastAPI, next to the Kotlin app", versions)
+    page("roadmap", "Docker is ready, Vercel is next, Kubernetes comes with many users", roadmap)
