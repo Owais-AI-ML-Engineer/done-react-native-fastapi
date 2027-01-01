@@ -19,7 +19,8 @@ class Base(DeclarativeBase):
 
 
 def make_sessions(url: str) -> sessionmaker[Session]:
-    return sessionmaker(create_engine(url, pool_pre_ping=True))
+    # Statements aren't kept on the connection, because a pool of the hosting service may swap it.
+    return sessionmaker(create_engine(url, pool_pre_ping=True, connect_args={"prepare_threshold": None}))
 
 
 def get_session(request: Request) -> Iterator[Session]:

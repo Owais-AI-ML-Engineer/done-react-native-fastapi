@@ -2,8 +2,11 @@ import re
 from pathlib import Path
 
 import httpx
+import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import text
 
+from app.core.config import Settings
 from app.main import create_app
 
 
@@ -33,6 +36,20 @@ def test_without_database_the_app_gets_a_readable_answer(settings):
     with TestClient(create_app(settings, httpx.MockTransport(lambda r: None))) as client:
         reply = client.get("/health")
     assert (reply.status_code, reply.json()["code"]) == (503, "unavailable")
+
+
+@pytest.mark.parametrize("given", ["postgres", "postgresql", "postgresql+psycopg"])
+def test_addresses_of_hosting_services_work(given):
+    settings = Settings(_env_file=None, database_url=f"{given}://a:b@host/done?sslmode=require",
+                        jwt_secret="j" * 40, keys_secret="k" * 40)
+    assert settings.database_url == "postgresql+psycopg://a:b@host/done?sslmode=require"
+    assert settings.database_url_unpooled == ""
+
+
+def test_every_table_is_closed_to_other_ways_in(api, database):
+    with database.begin() as db:
+        open_tables = "select tablename from pg_tables where schemaname = 'public' and not rowsecurity"
+        assert db.scalars(text(open_tables)).all() == []
 
 
 def test_features_never_use_the_tables_of_each_other():

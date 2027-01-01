@@ -19,7 +19,7 @@ I made it for my own everyday use, with the help of a friend.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/stack-dark.svg">
-  <img alt="Front end: React Native, Expo, TypeScript. Back end: Python, FastAPI, Pydantic. Database: PostgreSQL. AI: Gemini API. Security: Argon2, JWT, Fernet. Quality: 115 tests, GitHub Actions, Docker" src="docs/images/stack-light.svg" width="100%">
+  <img alt="Front end: React Native, Expo, TypeScript. Back end: Python, FastAPI, Pydantic. Database: PostgreSQL. AI: Gemini API. Security: Argon2, JWT, Fernet. Quality: 119 tests, GitHub Actions, Docker" src="docs/images/stack-light.svg" width="100%">
 </picture>
 
 <br>

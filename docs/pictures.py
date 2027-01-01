@@ -239,7 +239,7 @@ def sync():
 def stack():
     tiles = [("Front end", "React Native, Expo", "TypeScript", "tasks"), ("Back end", "Python, FastAPI", "Pydantic", "users"),
              ("Database", "PostgreSQL", "SQLAlchemy, Alembic", "data"), ("AI", "Gemini API", "three Flash models", "ai"),
-             ("Security", "Argon2, JWT", "Fernet encryption", "grey"), ("Quality", "115 automatic tests", "GitHub Actions, Docker", "reminders")]
+             ("Security", "Argon2, JWT", "Fernet encryption", "grey"), ("Quality", "119 automatic tests", "GitHub Actions, Docker", "reminders")]
     out = "".join(block(i % 3 * 295, i // 3 * 136, 270, 112, fill, name, a, b) for i, (name, a, b, fill) in enumerate(tiles))
     return 248, out
 

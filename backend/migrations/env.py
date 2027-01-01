@@ -7,7 +7,10 @@ from app.features.tasks import models as tasks  # noqa: F401
 from app.features.users import models as users  # noqa: F401
 
 # The tests give their own database.
-url = context.config.attributes.get("url") or Settings().database_url
+url = context.config.attributes.get("url")
+if not url:
+    settings = Settings()
+    url = settings.database_url_unpooled or settings.database_url
 engine = make_sessions(url).kw["bind"]
 with engine.connect() as connection:
     context.configure(connection=connection, target_metadata=Base.metadata)
