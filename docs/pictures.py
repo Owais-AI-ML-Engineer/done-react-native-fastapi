@@ -162,7 +162,7 @@ def fallback():
             out += rect(98 + i * 164, 36 + r * 84, 148, 62, fill, 6) + text(172 + i * 164, 72 + r * 84, words, "p2" if fill != "grey" else "s")
     for i, (number, what) in enumerate([("10 s", "for one try"), ("40 s", "then no new try"), ("60 s", "pause if busy")]):
         out += text(652, 54 + i * 60, number, "v", "start") + text(724, 53 + i * 60, what, "s", "start")
-    cases = [("Busy or too slow", "next model", "data"), ("Answer not usable", "next model", "ai"),
+    cases = [("Limit reached or busy", "next model", "data"), ("Answer not usable", "next model", "ai"),
              ("Key refused", "next key", "users"), ("Nothing left", "a clear message", "grey")]
     for i, (problem, then, fill) in enumerate(cases):
         out += block(i * 220, 250, 200, 92, fill, problem, then)

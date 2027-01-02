@@ -111,6 +111,12 @@ Saving, changing, deleting, reminding and searching use **no tokens**.
   <img alt="Key 1: the first model is busy, the second one answers, the rest is not needed. Below: what happens after each kind of problem" src="docs/images/fallback-light.svg" width="100%">
 </picture>
 
+**When a limit is reached**, Done tries the next model with the same key. If all models of that key are used up, it goes on with the next key. A model that is used up is left out for 60 seconds, so the next request loses no time.
+
+**To add several keys**, open **Settings → Gemini API keys → Add API key**, and repeat it for each key. Done uses them from top to bottom. They are hidden on the screen and encrypted on the phone and on the server.
+
+Google counts the limit for each project, not for each key. So a second key from the same Google project is a spare if the first one stops working, but it adds no extra requests.
+
 <br>
 <br>
 
