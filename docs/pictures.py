@@ -74,8 +74,7 @@ def architecture():
     out += arrow("M144,240H204", True) + text(174, 226, "JSON", "m")
     out += arrow("M448,124H412") + arrow("M538,184V228", True) + arrow("M412,288H448") + arrow("M410,230L450,182")
     out += arrow("M656,124H716", True) + arrow("M656,288H716", True)
-    out += rect(0, 532, 860, 64, "grey", 10) + text(24, 570, "One way in", "b", "start")
-    return 596, out + text(836, 570, "The phone never talks to the database or to Gemini, only to the server.", "p2", "end")
+    return 500, out
 
 
 def screens():
@@ -327,26 +326,7 @@ def roadmap():
     return 160, out
 
 
-# Bars instead of lists, most of them open a section: name, what is inside, colour
-BARS = {
-    "phone": ("Phone app", "what its 27 MB consist of", "grey"),
-    "ai": ("ai", "from voice or text to a task", "ai"),
-    "tasks": ("tasks", "from the phone into the database", "tasks"),
-    "postgres": ("PostgreSQL", "the tables", "data"),
-    "json": ("JSON", "all requests of the API", "grey"),
-    "code": ("In the code", "all techniques, and where they are", "ai"),
-    "need": ("You need", "Docker, and your two secrets in backend/.env (copy .env.example)", "grey"),
-    "try": ("Try it", "every request at http://localhost:8000/docs", "reminders"),
-    "build": ("Build the app", "for a phone or the emulator", "tasks"),
-    "tests": ("Without Docker", "run the tests or the server", "users"),
-}
-
-
-def bar(name, what, fill):
-    return 60, rect(0, 0, 860, 60, "frame", 10) + rect(0, 0, 190, 60, fill, 10) + text(95, 36, name) + text(222, 36, what, "p2", "start")
-
-
-def page(name, alt, picture, air=AIR):
+def page(name, alt, picture):
     height, body = picture()
     for theme, c in THEMES.items():
         fills = "".join(f".{k}{{fill:{c[k]}}}" for k in ("frame", "grey", "users", "tasks", "reminders", "ai", "data", "line"))
@@ -361,7 +341,7 @@ text{{fill:{c['ink']};font:15px {SANS}}}
 .flow{{stroke-dasharray:5 5;animation:flow 1.2s linear infinite}}@keyframes flow{{to{{stroke-dashoffset:-20}}}}
 @media(prefers-reduced-motion:reduce){{*{{animation:none!important}}}}"""
         tip = f'<defs><marker id="tip" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1,1L9,5L1,9" fill="none" stroke="{c["line"]}" stroke-width="1.8"/></marker></defs>'
-        svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 {-air} 860 {height + 2 * air}" role="img" aria-label="{alt}">'
+        svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 {-AIR} 860 {height + 2 * AIR}" role="img" aria-label="{alt}">'
                f"<style>{style}\n</style>{tip}{body}</svg>\n")
         (OUT / f"{name}-{theme}.svg").write_text(svg, encoding="utf-8", newline="\n")
 
@@ -387,5 +367,3 @@ if __name__ == "__main__":
     page("keys", "Four steps to add a Gemini key, and how Done uses several of them", keys)
     page("supabase", "Login and API are my own FastAPI code, and only the database is Supabase", supabase)
     page("roadmap", "Docker is ready, Vercel is online, Kubernetes comes with many users", roadmap)
-    for key, (name, what, fill) in BARS.items():
-        page(f"bar-{key}", f"{name}: {what}", lambda: bar(name, what, fill), air=2)
