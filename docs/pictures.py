@@ -153,20 +153,43 @@ def ways_in():
 
 
 def fallback():
+    """All models of the first key are used up, so the second key answers."""
     models = ["3.5 Flash-Lite", "3.6 Flash", "3.1 Flash-Lite"]
-    cells = [[("busy", "data"), ("answers", "reminders"), ("not needed", "grey")], [("not needed", "grey")] * 3]
-    out = "".join(text(172 + i * 164, 16, m, "s") for i, m in enumerate(models))
+    cells = [[("limit reached", "data")] * 3, [("answers", "reminders"), ("not needed", "grey"), ("not needed", "grey")]]
+    out = "".join(text(177 + i * 180, 16, m, "s") for i, m in enumerate(models))
     for r, row in enumerate(cells):
-        out += text(0, 72 + r * 84, f"Key {r + 1}", "b", "start")
+        out += text(0, 72 + r * 112, f"Key {r + 1}", "b", "start")
         for i, (words, fill) in enumerate(row):
-            out += rect(98 + i * 164, 36 + r * 84, 148, 62, fill, 6) + text(172 + i * 164, 72 + r * 84, words, "p2" if fill != "grey" else "s")
-    for i, (number, what) in enumerate([("10 s", "for one try"), ("40 s", "then no new try"), ("60 s", "pause if busy")]):
-        out += text(652, 54 + i * 60, number, "v", "start") + text(724, 53 + i * 60, what, "s", "start")
+            out += rect(106 + i * 180, 36 + r * 112, 142, 62, fill, 6) + text(177 + i * 180, 72 + r * 112, words, "p2" if fill != "grey" else "s")
+    out += arrow("M254,67H280") + arrow("M434,67H460")
+    out += arrow("M537,104C537,126 520,123 490,123H210C186,123 177,126 177,142")
+    for i, (number, what) in enumerate([("10 s", "for one try"), ("40 s", "then no new try"), ("60 s", "pause at a limit")]):
+        out += text(686, 54 + i * 66, number, "v", "start") + text(746, 53 + i * 66, what, "s", "start")
     cases = [("Limit reached or busy", "next model", "data"), ("Answer not usable", "next model", "ai"),
              ("Key refused", "next key", "users"), ("Nothing left", "a clear message", "grey")]
     for i, (problem, then, fill) in enumerate(cases):
-        out += block(i * 220, 250, 200, 92, fill, problem, then)
-    return 342, out
+        out += block(i * 220, 262, 200, 92, fill, problem, then)
+    return 354, out
+
+
+def keys():
+    """How to add several keys, and what Done does with them."""
+    steps = [("1", "Open", "Settings"), ("2", "Tap", "Gemini API keys"), ("3", "Tap", "Add API key"), ("4", "Paste and save,", "once for each key")]
+    out = ""
+    for i, (number, a, b) in enumerate(steps):
+        out += rect(i * 220, 0, 200, 112, "users") + text(i * 220 + 100, 38, number, "v") + text(i * 220 + 100, 66, a, "s") + text(i * 220 + 100, 88, b, "c")
+        if i < 3:
+            out += arrow(f"M{i * 220 + 202},56H{i * 220 + 217}")
+    out += rect(0, 144, 860, 128, "frame", 14)
+    for i, (end, state, fill) in enumerate([("7Kd2", "Valid", "reminders"), ("x9Qa", "Standby", "grey")]):
+        y = 160 + i * 52
+        out += text(24, y + 27, f"API key {i + 1}", "b", "start") + text(150, y + 27, "\u2022" * 8 + end, "m", "start")
+        out += rect(716, y, 120, 42, fill, 21) + text(776, y + 27, state, "p2")
+    facts = [("From top to bottom", "the next key only when", "the first one can't answer"), ("Hidden and encrypted", "on the phone", "and on the server"),
+             ("One limit per project", "a second key of the same", "Google project is a spare")]
+    for i, (name, *lines) in enumerate(facts):
+        out += block(i * 295, 304, 270, 112, "frame", name, *lines)
+    return 416, out
 
 
 def routing():
@@ -194,7 +217,8 @@ def tokens():
              ("Code does the rest", "sync, search and", "statistics without AI"), ("One try each", "no endless", "retries")]
     for i, (name, *lines) in enumerate(ideas):
         out += block(i % 3 * 295, 210 + i // 3 * 134, 270, 112, "frame", name, *lines)
-    return 456, out
+    out += block(0, 490, 418, 92, "reminders", "Free to start", "your own free Gemini key, no shared bill")
+    return 582, out + block(442, 490, 418, 92, "tasks", "Works without AI too", "a small parser on the phone makes the task")
 
 
 def size():
@@ -283,7 +307,11 @@ def supabase():
         x = 176 + i * 232
         out += text(x + 110, 20, job) + rect(x, 48, 220, 72, "grey") + text(x + 110, 90, "ready-made", "p2")
         out += rect(x, 148, 220, 72, fill) + text(x + 110, 190, mine, "c")
-    return 220, out
+    reasons = [("My own rules", "for login and API"), ("Free to start", "and nothing to run"), ("Easy to move", "normal PostgreSQL"),
+               ("Closed tables", "only the backend reads")]
+    for i, (name, what) in enumerate(reasons):
+        out += block(i * 220, 260, 200, 92, "frame", name, what)
+    return 352, out
 
 
 def roadmap():
@@ -336,5 +364,6 @@ if __name__ == "__main__":
     page("stack", "Front end, back end, database, AI, security and quality", stack)
     page("ladder", "Done uses rules and a small LLM, but no classical machine learning and no agents", ladder)
     page("intent", "The LLM only understands the words, and code does all other jobs", intent)
+    page("keys", "Four steps to add a Gemini key, and how Done uses several of them", keys)
     page("supabase", "Login and API are my own FastAPI code, and only the database is Supabase", supabase)
     page("roadmap", "Docker is ready, Vercel is online, Kubernetes comes with many users", roadmap)
