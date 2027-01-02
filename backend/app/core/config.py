@@ -13,6 +13,9 @@ class Settings(BaseSettings):
     jwt_secret: SecretStr = Field(min_length=32)
     keys_secret: SecretStr = Field(min_length=32)
 
+    # Set by Vercel itself.
+    vercel: bool = False
+
     google_client_id: str = ""
 
     smtp_host: str = ""

@@ -31,7 +31,7 @@ def create_app(settings: Settings | None = None, transport: httpx.AsyncBaseTrans
             yield
             app.state.sessions.kw["bind"].dispose()
 
-    app = FastAPI(title="Done", version="2.10.2", lifespan=lifespan)
+    app = FastAPI(title="Done", version="2.10.3", lifespan=lifespan)
     add_middleware(app)
     for router in (users, tasks, reminders, ai):
         app.include_router(router)

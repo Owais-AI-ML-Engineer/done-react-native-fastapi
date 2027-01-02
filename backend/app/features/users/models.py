@@ -43,6 +43,16 @@ class EmailCode(Base):
     attempts: Mapped[int] = mapped_column(default=0)
 
 
+class SignUps(Base):
+    """How many accounts one network asked for in an hour. Only a fingerprint of its address is kept."""
+
+    __tablename__ = "sign_ups"
+
+    network: Mapped[str] = mapped_column(String(64), primary_key=True)
+    hour: Mapped[datetime] = mapped_column(DateTime(timezone=True), primary_key=True)
+    count: Mapped[int]
+
+
 class SavedKeys(Base):
     """The user's Gemini API keys, encrypted."""
 

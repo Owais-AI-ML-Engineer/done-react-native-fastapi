@@ -170,3 +170,18 @@ def test_a_deleted_account_leaves_nothing(api, user, database):
             assert db.scalar(text(f"select count(*) from {table}")) == 0, table
     reply = api.post("/tasks/sync", json={"cursor": 0, "tasks": [task]}, headers=mine)
     assert error(reply) == (401, "session_expired")
+
+
+def test_one_network_can_not_make_endless_accounts(api, settings):
+    settings.vercel = True
+
+    def make(number, address):
+        # The second header is a lie that anybody can send.
+        headers = {"x-vercel-forwarded-for": address, "x-forwarded-for": f"9.9.9.{number}"}
+        body = {"email": f"{number}@test.com", "password": "secret123"}
+        return api.post("/auth/signup", json=body, headers=headers)
+
+    assert [make(n, f"2001:db8::{n}").status_code for n in range(10)] == [200] * 10
+    assert error(make(10, "2001:db8::ffff")) == (429, "too_many")
+    assert make(11, "2001:db8:0:1::1").status_code == 200
+    assert api.post("/auth/login", json={"email": "1@test.com", "password": "secret123"}).status_code == 200

@@ -1,10 +1,11 @@
 import uuid
+from datetime import datetime, timedelta
 
 from sqlalchemy import delete, or_, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
-from .models import EmailCode, SavedKeys, User, UserSession
+from .models import EmailCode, SavedKeys, SignUps, User, UserSession
 
 
 def by_email(db: Session, email: str) -> User | None:
@@ -21,6 +22,15 @@ def add_user(db: Session, email: str, password_hash: str | None, confirmed: bool
     row = insert(User).values(id=uuid.uuid4(), email=email, password_hash=password_hash, confirmed=confirmed,
                               failed_logins=0)
     return db.scalar(row.on_conflict_do_nothing().returning(User))
+
+
+def count_sign_up(db: Session, network: str, hour: datetime) -> int:
+    """One more for this hour. Counted by the database, so that many at once can't get around the limit."""
+    db.execute(delete(SignUps).where(SignUps.hour < hour - timedelta(days=1)))
+    row = insert(SignUps).values(network=network, hour=hour, count=1)
+    return db.scalar(row.on_conflict_do_update(
+        index_elements=[SignUps.network, SignUps.hour], set_={"count": SignUps.count + 1},
+    ).returning(SignUps.count))
 
 
 def delete_user(db: Session, user_id: uuid.UUID) -> None:

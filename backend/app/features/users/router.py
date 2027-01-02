@@ -3,7 +3,7 @@ from fastapi import APIRouter, BackgroundTasks, Request
 from app.core.database import Db
 from app.core.email import send_email
 from app.core.errors import AppError
-from app.core.security import UserId
+from app.core.security import UserId, client_address
 
 from . import service
 from .schemas import (
@@ -30,6 +30,9 @@ def _finish(db: Db, result: Session | AppError) -> Session:
 @router.post("/auth/signup")
 def sign_up(body: SignUp, request: Request, background: BackgroundTasks, db: Db) -> SignUpResult:
     settings = request.app.state.settings
+    # Saved on its own, so that it counts even if the sign-up fails.
+    with request.app.state.sessions.begin() as counting:
+        service.limit_sign_ups(counting, settings, client_address(request, settings))
     return SignUpResult(session=service.sign_up(db, settings, _sender(request, background), body.email, body.password))
 
 

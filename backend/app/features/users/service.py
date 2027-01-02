@@ -14,7 +14,8 @@ from sqlalchemy.orm import Session as Db
 from app.core.config import Settings
 from app.core.errors import AppError, session_expired
 from app.core.security import (
-    ACCESS_SECONDS, Vault, create_access_token, fingerprint, hash_password, is_password, new_code, new_token,
+    ACCESS_SECONDS, Vault, create_access_token, fingerprint, hash_password, is_password, network_fingerprint,
+    new_code, new_token,
 )
 
 from . import repository
@@ -22,6 +23,7 @@ from .models import EmailCode, User, UserSession
 from .schemas import ApiKeys, Purpose, Session
 
 MAX_FAILED = 10
+MAX_SIGN_UPS = 10  # In one hour from one network. Many phones can share one.
 LOCK = timedelta(minutes=15)
 CODE_LIFE = timedelta(hours=1)
 CODE_PAUSE = timedelta(minutes=1)
@@ -50,6 +52,13 @@ def _session(settings: Settings, user: User, refresh_token: str) -> Session:
         email=user.email, access_token=create_access_token(settings.jwt_secret, user.id),
         refresh_token=refresh_token, expires_in=ACCESS_SECONDS,
     )
+
+
+def limit_sign_ups(db: Db, settings: Settings, address: str) -> None:
+    hour = _now().replace(minute=0, second=0, microsecond=0)
+    count = repository.count_sign_up(db, network_fingerprint(settings.jwt_secret, address), hour)
+    if count > MAX_SIGN_UPS:
+        raise AppError(429, "too_many", "Too many new accounts from this network. Try again in an hour.")
 
 
 def sign_up(db: Db, settings: Settings, send: Send, email: str, password: str) -> Session | None:

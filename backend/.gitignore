@@ -4,3 +4,5 @@ __pycache__/
 .env
 # The database of this computer
 /.database/
+.vercel
+.env*

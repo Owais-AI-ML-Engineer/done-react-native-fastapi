@@ -64,7 +64,7 @@ def emails(monkeypatch):
 @pytest.fixture
 def api(database, settings, gemini, emails):
     with database.begin() as db:
-        db.execute(text("truncate users cascade"))
+        db.execute(text("truncate users, sign_ups cascade"))
     with TestClient(create_app(settings, httpx.MockTransport(gemini))) as client:
         yield client
 

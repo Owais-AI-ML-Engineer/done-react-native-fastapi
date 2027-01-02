@@ -1,5 +1,7 @@
 import base64
 import hashlib
+import hmac
+import ipaddress
 import secrets
 import uuid
 from datetime import UTC, datetime, timedelta
@@ -13,6 +15,7 @@ from fastapi import Depends, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import SecretStr
 
+from .config import Settings
 from .errors import AppError
 
 ACCESS_SECONDS = 3600
@@ -48,6 +51,24 @@ def new_code() -> str:
 def fingerprint(token: str) -> str:
     """What is stored instead of a token. Tokens are long and random, so a fast hash is enough."""
     return hashlib.sha256(token.encode()).hexdigest()
+
+
+def client_address(request: Request, settings: Settings) -> str:
+    """Only Vercel's own header is trusted, because anybody can send the others."""
+    if settings.vercel:
+        return request.headers.get("x-vercel-forwarded-for", "").split(",")[0].strip()
+    return request.client.host if request.client else ""
+
+
+def network_fingerprint(secret: SecretStr, address: str) -> str:
+    """One home has a whole block of IPv6 addresses, so only the first half counts."""
+    try:
+        ip = ipaddress.ip_address(address)
+        if ip.version == 6:
+            address = str(ipaddress.ip_network((ip, 64), strict=False))
+    except ValueError:
+        pass
+    return hmac.new(secret.get_secret_value().encode(), address.encode(), hashlib.sha256).hexdigest()
 
 
 def create_access_token(secret: SecretStr, user_id: uuid.UUID) -> str:
