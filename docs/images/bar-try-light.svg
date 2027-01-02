@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -2 860 64" role="img" aria-label="Try it: every request at http://localhost:8000/docs"><style>
+.frame{fill:#f4f6f8}.grey{fill:#e3e7eb}.users{fill:#ead9f7}.tasks{fill:#d3e6f8}.reminders{fill:#d2efdf}.ai{fill:#f8e6bd}.data{fill:#fbd9dc}.line{fill:#8a939d}
+text{fill:#14181d;font:15px -apple-system,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif}
+.h{font-size:46px;font-weight:600}.p{font-size:19px;fill:#4b545e}.p2{font-size:15px}
+.b{font-size:17px;font-weight:600}.v{font-size:21px;font-weight:600}.c{font-weight:600;font-size:14px}.k{fill:#b35300;font-weight:600}
+.s{fill:#4b545e;font-size:14px}.m{font:13px ui-monospace,SFMono-Regular,Consolas,"DejaVu Sans Mono",monospace;fill:#4b545e}.t{font:16px ui-monospace,SFMono-Regular,Consolas,"DejaVu Sans Mono",monospace}.t2{font:14px ui-monospace,SFMono-Regular,Consolas,"DejaVu Sans Mono",monospace;fill:#4b545e}
+.go{fill:none;stroke:#8a939d;stroke-width:1.6}.tangle{fill:none;stroke:#14181d;stroke-width:1.5;opacity:.65}
+.sign{fill:none;stroke:#14181d;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.flow{stroke-dasharray:5 5;animation:flow 1.2s linear infinite}@keyframes flow{to{stroke-dashoffset:-20}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style><defs><marker id="tip" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1,1L9,5L1,9" fill="none" stroke="#8a939d" stroke-width="1.8"/></marker></defs><rect x="0" y="0" width="860" height="60" rx="10" class="frame" /><rect x="0" y="0" width="190" height="60" rx="10" class="reminders" /><text x="95" y="36" class="b" text-anchor="middle">Try it</text><text x="222" y="36" class="p2" text-anchor="start">every request at http://localhost:8000/docs</text></svg>

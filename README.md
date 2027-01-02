@@ -240,12 +240,21 @@ The server runs on Vercel, in Mumbai, close to its database. That should be enou
 
 ## Run it
 
+<p>
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/run-dark.svg">
-  <img alt="Install Docker. In backend, copy .env.example to .env, fill in the two secrets and start it with the command below. Then try every request at http://localhost:8000/docs" src="docs/images/run-light.svg" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/bar-need-dark.svg">
+  <img alt="You need Docker, and your two secrets in backend/.env, a copy of .env.example" src="docs/images/bar-need-light.svg" width="100%">
 </picture>
+</p>
 
     docker compose up --build
+
+<p>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/bar-try-dark.svg">
+  <img alt="Try every request at http://localhost:8000/docs" src="docs/images/bar-try-light.svg" width="100%">
+</picture>
+</p>
 
 <details>
 <summary><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/bar-build-dark.svg"><img alt="Build the app: for a phone or the emulator" src="docs/images/bar-build-light.svg" width="94%" align="middle"></picture></summary>

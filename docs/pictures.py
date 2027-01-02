@@ -327,18 +327,7 @@ def roadmap():
     return 160, out
 
 
-def run():
-    steps = [("1", "Install", "Docker"), ("2", "In backend, copy", ".env.example to .env"), ("3", "Fill in", "the two secrets"), ("4", "Start it with", "the command below")]
-    out = ""
-    for i, (number, a, b) in enumerate(steps):
-        out += rect(i * 220, 0, 200, 112, "reminders") + text(i * 220 + 100, 38, number, "v") + text(i * 220 + 100, 66, a, "s") + text(i * 220 + 100, 88, b, "c")
-        if i < 3:
-            out += arrow(f"M{i * 220 + 202},56H{i * 220 + 217}")
-    out += rect(0, 144, 860, 64, "grey", 10) + text(24, 182, "Then try every request", "b", "start")
-    return 208, out + text(836, 182, "http://localhost:8000/docs", "t2", "end")
-
-
-# The bars that open a section: name, what is inside, colour
+# Bars instead of lists, most of them open a section: name, what is inside, colour
 BARS = {
     "phone": ("Phone app", "what its 27 MB consist of", "grey"),
     "ai": ("ai", "from voice or text to a task", "ai"),
@@ -346,6 +335,8 @@ BARS = {
     "postgres": ("PostgreSQL", "the tables", "data"),
     "json": ("JSON", "all requests of the API", "grey"),
     "code": ("In the code", "all techniques, and where they are", "ai"),
+    "need": ("You need", "Docker, and your two secrets in backend/.env (copy .env.example)", "grey"),
+    "try": ("Try it", "every request at http://localhost:8000/docs", "reminders"),
     "build": ("Build the app", "for a phone or the emulator", "tasks"),
     "tests": ("Without Docker", "run the tests or the server", "users"),
 }
@@ -396,6 +387,5 @@ if __name__ == "__main__":
     page("keys", "Four steps to add a Gemini key, and how Done uses several of them", keys)
     page("supabase", "Login and API are my own FastAPI code, and only the database is Supabase", supabase)
     page("roadmap", "Docker is ready, Vercel is online, Kubernetes comes with many users", roadmap)
-    page("run", "Four steps to start the server and its database with Docker", run)
     for key, (name, what, fill) in BARS.items():
         page(f"bar-{key}", f"{name}: {what}", lambda: bar(name, what, fill), air=2)
