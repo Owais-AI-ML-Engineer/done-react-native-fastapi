@@ -15,11 +15,22 @@ I made it for my own everyday use, with the help of a friend.
 <br>
 <br>
 
+## Download
+
+**[Download Done for Android](https://github.com/Owais-AI-ML-Engineer/done-react-native-fastapi/releases/latest/download/Done.apk)**
+
+27 MB, for Android 8 or newer. Open the file on your phone to install it. The app tells you when there is a new version, and updates itself when you tap Update.
+
+To turn your words into tasks, the AI needs your own Gemini key, which is free at [Google AI Studio](https://aistudio.google.com/apikey). Adding tasks by hand works without it.
+
+<br>
+<br>
+
 ## Tech stack
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/stack-dark.svg">
-  <img alt="Front end: React Native, Expo, TypeScript. Back end: Python, FastAPI, Pydantic. Database: PostgreSQL. AI: Gemini API. Security: Argon2, JWT, Fernet. Quality: 119 tests, GitHub Actions, Docker" src="docs/images/stack-light.svg" width="100%">
+  <img alt="Front end: React Native, Expo, TypeScript. Back end: Python, FastAPI, Pydantic. Database: PostgreSQL. AI: Gemini API. Security: Argon2, JWT, Fernet. Quality: 120 tests, GitHub Actions, Docker" src="docs/images/stack-light.svg" width="100%">
 </picture>
 
 <br>
@@ -205,7 +216,7 @@ The app works offline and sends its changes later. If two phones change the same
   <img alt="Supabase offers login, API and database. In Done, login and API are my own FastAPI code, and the database is Supabase" src="docs/images/supabase-light.svg" width="100%">
 </picture>
 
-I built the login and the API myself, so that I control every rule. Online, Supabase will host the PostgreSQL database, which is free to start with and needs no server of my own.
+I built the login and the API myself, so that I control every rule. Online, Supabase hosts the PostgreSQL database, which is free to start with and needs no server of my own.
 
 It is normal PostgreSQL, so Done can move to another host at any time. All tables are closed to the public API of Supabase, and only the backend can read them.
 
@@ -216,12 +227,10 @@ It is normal PostgreSQL, so Done can move to another host at any time. All table
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/roadmap-dark.svg">
-  <img alt="Docker is ready, Vercel is next, and Kubernetes follows from about 10,000 users a day" src="docs/images/roadmap-light.svg" width="100%">
+  <img alt="The server is online on Vercel, Docker runs it on any computer, and Kubernetes follows from about 10,000 users a day" src="docs/images/roadmap-light.svg" width="100%">
 </picture>
 
-One server should be enough for the first few thousand users. Kubernetes only makes sense when one server is no longer enough. The 10,000 is an estimate, and measurements will decide.
-
-The app will be ready to download here as soon as its server is online.
+The server runs on Vercel, in Mumbai, close to its database. That should be enough for the first few thousand users. Kubernetes only makes sense when this is no longer enough. The 10,000 is an estimate, and measurements will decide.
 
 <br>
 <br>

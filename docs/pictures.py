@@ -239,7 +239,7 @@ def sync():
 def stack():
     tiles = [("Front end", "React Native, Expo", "TypeScript", "tasks"), ("Back end", "Python, FastAPI", "Pydantic", "users"),
              ("Database", "PostgreSQL", "SQLAlchemy, Alembic", "data"), ("AI", "Gemini API", "three Flash models", "ai"),
-             ("Security", "Argon2, JWT", "Fernet encryption", "grey"), ("Quality", "119 automatic tests", "GitHub Actions, Docker", "reminders")]
+             ("Security", "Argon2, JWT", "Fernet encryption", "grey"), ("Quality", "120 automatic tests", "GitHub Actions, Docker", "reminders")]
     out = "".join(block(i % 3 * 295, i // 3 * 136, 270, 112, fill, name, a, b) for i, (name, a, b, fill) in enumerate(tiles))
     return 248, out
 
@@ -280,7 +280,7 @@ def supabase():
 
 def roadmap():
     steps = [("Ready", "Docker", "server and database", "start with one command", "reminders"),
-             ("Next", "Vercel", "server online, with", "the database on Supabase", "tasks"),
+             ("Online", "Vercel", "the server, with", "the database on Supabase", "tasks"),
              ("Later", "Kubernetes", "several servers, from about", "10,000 users a day", "grey")]
     out = ""
     for i, (when, name, a, b, fill) in enumerate(steps):
@@ -327,4 +327,4 @@ if __name__ == "__main__":
     page("ladder", "Done uses rules and a small LLM, but no classical machine learning and no agents", ladder)
     page("intent", "The LLM only understands the words, and code does all other jobs", intent)
     page("supabase", "Login and API are my own FastAPI code, and only the database is Supabase", supabase)
-    page("roadmap", "Docker is ready, Vercel is next, Kubernetes comes with many users", roadmap)
+    page("roadmap", "Docker is ready, Vercel is online, Kubernetes comes with many users", roadmap)
