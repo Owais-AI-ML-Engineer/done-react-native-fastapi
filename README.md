@@ -72,7 +72,7 @@ Saving, changing, deleting, reminding and searching use **no tokens**.
 </picture>
 
 <details>
-<summary>All techniques, and where they are in the code</summary>
+<summary><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/bar-code-dark.svg"><img alt="In the code: all techniques, and where they are" src="docs/images/bar-code-light.svg" width="94%" align="middle"></picture></summary>
 
 | Technique | What it does | Where |
 | :--- | :--- | :--- |
@@ -137,15 +137,11 @@ A task and its reminder are saved together, or not at all. A feature never touch
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/architecture-dark.svg">
-  <img alt="The phone app talks to one FastAPI server with the features users, tasks, ai and reminders. The server talks to PostgreSQL and the Gemini API." src="docs/images/architecture-light.svg" width="100%">
+  <img alt="The phone app talks to one FastAPI server with the features users, tasks, ai and reminders. The server talks to PostgreSQL and the Gemini API. The phone never does, it only talks to the server." src="docs/images/architecture-light.svg" width="100%">
 </picture>
 
-The phone never talks to the database or to Gemini. Everything goes through the backend, as JSON over a REST API.
-
-Each part of the picture in detail:
-
 <details>
-<summary>Phone app: what its 27 MB consist of</summary>
+<summary><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/bar-phone-dark.svg"><img alt="Phone app: what its 27 MB consist of" src="docs/images/bar-phone-light.svg" width="94%" align="middle"></picture></summary>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/size-dark.svg">
@@ -155,7 +151,7 @@ Each part of the picture in detail:
 </details>
 
 <details>
-<summary>ai: from voice or text to a task</summary>
+<summary><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/bar-ai-dark.svg"><img alt="ai: from voice or text to a task" src="docs/images/bar-ai-light.svg" width="94%" align="middle"></picture></summary>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/ways-dark.svg">
@@ -167,7 +163,7 @@ Gemini listens to the recording itself, so no separate speech-to-text service is
 </details>
 
 <details>
-<summary>tasks: from the phone into the database</summary>
+<summary><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/bar-tasks-dark.svg"><img alt="tasks: from the phone into the database" src="docs/images/bar-tasks-light.svg" width="94%" align="middle"></picture></summary>
 
 When you save a task, it goes through four layers. Every feature is built like this.
 
@@ -188,7 +184,7 @@ The app works offline and sends its changes later. If two phones change the same
 </details>
 
 <details>
-<summary>PostgreSQL: the tables</summary>
+<summary><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/bar-postgres-dark.svg"><img alt="PostgreSQL: the tables" src="docs/images/bar-postgres-light.svg" width="94%" align="middle"></picture></summary>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/tables-dark.svg">
@@ -198,7 +194,7 @@ The app works offline and sends its changes later. If two phones change the same
 </details>
 
 <details>
-<summary>JSON: all requests of the API</summary>
+<summary><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/bar-json-dark.svg"><img alt="JSON: all requests of the API" src="docs/images/bar-json-light.svg" width="94%" align="middle"></picture></summary>
 
 | Request | What it does | Login |
 | :--- | :--- | :---: |
@@ -244,14 +240,15 @@ The server runs on Vercel, in Mumbai, close to its database. That should be enou
 
 ## Run it
 
-You need Docker. In `backend/`, copy `.env.example` to `.env`, fill in the two secrets, and then:
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/run-dark.svg">
+  <img alt="Install Docker. In backend, copy .env.example to .env, fill in the two secrets and start it with the command below. Then try every request at http://localhost:8000/docs" src="docs/images/run-light.svg" width="100%">
+</picture>
 
     docker compose up --build
 
-Try every request at `http://localhost:8000/docs`.
-
 <details>
-<summary>Build the app</summary>
+<summary><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/bar-build-dark.svg"><img alt="Build the app: for a phone or the emulator" src="docs/images/bar-build-light.svg" width="94%" align="middle"></picture></summary>
 
 You need Node 24, Java 17 and the Android SDK. In `mobile/`, copy `.env.example` to `.env`, and then:
 
@@ -259,17 +256,20 @@ You need Node 24, Java 17 and the Android SDK. In `mobile/`, copy `.env.example`
     DONE_TEST=1 DONE_HTTP=1 npx expo prebuild --platform android --clean --no-install
     DONE_TEST=1 DONE_HTTP=1 android/gradlew -p android assembleRelease -PreactNativeArchitectures=arm64-v8a
 
-- `EXPO_PUBLIC_API_URL` is the address of the server. `10.0.2.2` is this computer, seen from the emulator.
-- `arm64-v8a` is for phones. The emulator needs `x86_64`.
-- `DONE_TEST=1` builds a separate test app, and `DONE_HTTP=1` allows a server without https. Leave both out for an app that others use.
-- Google login appears only if `EXPO_PUBLIC_GOOGLE_CLIENT_ID` is set.
+| Setting | What it does |
+| :--- | :--- |
+| `EXPO_PUBLIC_API_URL` | The address of the server. `10.0.2.2` is this computer, seen from the emulator |
+| `arm64-v8a` | For phones. The emulator needs `x86_64` |
+| `DONE_TEST=1` | Builds a separate test app. Leave it out for an app that others use |
+| `DONE_HTTP=1` | Allows a server without https. Leave it out for an app that others use |
+| `EXPO_PUBLIC_GOOGLE_CLIENT_ID` | Shows the Google login |
 
 Then add a free key from [Google AI Studio](https://aistudio.google.com/apikey) under **Settings**, tap the microphone and speak.
 
 </details>
 
 <details>
-<summary>Run the tests, or the server without Docker</summary>
+<summary><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/bar-tests-dark.svg"><img alt="Without Docker: run the tests or the server" src="docs/images/bar-tests-light.svg" width="94%" align="middle"></picture></summary>
 
 You need Python 3.11 and PostgreSQL. In `backend/`:
 
