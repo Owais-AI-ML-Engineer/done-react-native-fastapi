@@ -1,6 +1,6 @@
 """Draws the pictures of the README, each for a dark and a light page: python docs/pictures.py
 
-In the two pictures of the architecture, each feature of the backend has its own colour.
+Each feature of the backend has the same colour in every picture of the architecture.
 """
 
 from base64 import b64encode
@@ -51,6 +51,14 @@ def hero():
     for x, fill, name, value in form:
         out += rect(x, 342, 260, 88, fill, 6) + text(x + 22, 374, name, "m", "start") + text(x + 22, 406, value, "v", "start")
     return 430, out
+
+
+def download():
+    """One large button."""
+    out = rect(0, 0, 860, 112, "frame", 16) + rect(28, 24, 64, 64, "reminders", 16)
+    out += '<path class="sign" d="M60,40V62M50,53L60,63L70,53M46,72H74"/>'
+    out += text(120, 52, "Download Done for Android", "v", "start") + text(120, 78, "27 MB, for Android 8 or newer", "p2", "start")
+    return 112, out + rect(690, 32, 142, 48, "reminders", 24) + text(761, 62, "Done.apk", "c")
 
 
 def architecture():
@@ -115,10 +123,10 @@ def modular():
 
 def request_path():
     """The same task on its way, from top to bottom."""
-    stations = [("Router", "receives the request", "POST /tasks/sync", "users"),
-                ("Schema", "checks every field", "title: text, not too long", "ai"),
+    stations = [("Router", "receives the request", "POST /tasks/sync", "tasks"),
+                ("Schema", "checks every field", "title: text, not too long", "tasks"),
                 ("Service", "applies the rules", "is this change newer?", "tasks"),
-                ("Repository", "writes the SQL", "INSERT ... ON CONFLICT UPDATE", "reminders"),
+                ("Repository", "writes the SQL", "INSERT ... ON CONFLICT UPDATE", "tasks"),
                 ("PostgreSQL", "keeps the task", "Wash Bike, change 8", "data")]
     out = ""
     for i, (name, job, example, fill) in enumerate(stations):
@@ -131,14 +139,14 @@ def request_path():
 
 
 def ways_in():
-    lanes = [("Speak", "Gemini listens", "AAC sound, 16 kHz, mono", "tasks"),
-             ("Speak", "the phone listens", "only the text", "users"),
-             ("Type", "with the keyboard", "only the text", "ai")]
-    out = rect(500, 0, 150, 288, "frame", 14) + text(575, 130, "Gemini") + text(575, 154, "one request", "s") + text(575, 175, "for everything", "s")
+    lanes = [("Speak", "Gemini listens", "AAC sound, 16 kHz, mono", "grey"),
+             ("Speak", "the phone listens", "only the text", "grey"),
+             ("Type", "with the keyboard", "only the text", "grey")]
+    out = block(500, 0, 150, 288, "ai", "ai", "asks Gemini once", "for everything")
     for i, (name, how, sent, fill) in enumerate(lanes):
         y = i * 104
         out += block(0, y, 190, 80, fill, name, how) + arrow(f"M198,{y + 40}H490") + text(344, y + 28, sent, "s")
-    out += arrow("M658,144H696") + block(706, 74, 154, 140, "reminders", "Tasks", "you check them,", "then they are saved")
+    out += arrow("M658,144H696") + block(706, 74, 154, 140, "tasks", "tasks", "you check them,", "then they are saved")
     out += rect(0, 328, 860, 64, "grey", 10) + text(24, 366, "No Gemini key?", "b", "start")
     return 392, out + text(836, 366, "A small parser on the phone makes the task. It uses no tokens.", "p2", "end")
 
@@ -301,6 +309,7 @@ text{{fill:{c['ink']};font:15px {SANS}}}
 .b{{font-size:17px;font-weight:600}}.v{{font-size:21px;font-weight:600}}.c{{font-weight:600;font-size:14px}}.k{{fill:{c['mark']};font-weight:600}}
 .s{{fill:{c['soft']};font-size:14px}}.m{{font:13px {MONO};fill:{c['soft']}}}.t{{font:16px {MONO}}}.t2{{font:14px {MONO};fill:{c['soft']}}}
 .go{{fill:none;stroke:{c['line']};stroke-width:1.6}}.tangle{{fill:none;stroke:{c['ink']};stroke-width:1.5;opacity:.65}}
+.sign{{fill:none;stroke:{c['ink']};stroke-width:3;stroke-linecap:round;stroke-linejoin:round}}
 .flow{{stroke-dasharray:5 5;animation:flow 1.2s linear infinite}}@keyframes flow{{to{{stroke-dashoffset:-20}}}}
 @media(prefers-reduced-motion:reduce){{*{{animation:none!important}}}}"""
         tip = f'<defs><marker id="tip" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1,1L9,5L1,9" fill="none" stroke="{c["line"]}" stroke-width="1.8"/></marker></defs>'
@@ -323,6 +332,7 @@ if __name__ == "__main__":
     page("size", "What the 27 MB of the app consist of, and four ways to keep it small", size)
     page("tables", "Tasks, reminders, sessions, keys, sync states and email codes belong to one user", tables)
     page("sync", "Every change gets a number, and a phone asks only for what is new", sync)
+    page("download", "Download Done for Android", download)
     page("stack", "Front end, back end, database, AI, security and quality", stack)
     page("ladder", "Done uses rules and a small LLM, but no classical machine learning and no agents", ladder)
     page("intent", "The LLM only understands the words, and code does all other jobs", intent)

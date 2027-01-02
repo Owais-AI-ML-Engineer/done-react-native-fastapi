@@ -17,9 +17,14 @@ I made it for my own everyday use, with the help of a friend.
 
 ## Download
 
-**[Download Done for Android](https://github.com/Owais-AI-ML-Engineer/done-react-native-fastapi/releases/latest/download/Done.apk)**
+<a href="https://github.com/Owais-AI-ML-Engineer/done-react-native-fastapi/releases/latest/download/Done.apk">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/download-dark.svg">
+    <img alt="Download Done for Android, 27 MB, for Android 8 or newer" src="docs/images/download-light.svg" width="100%">
+  </picture>
+</a>
 
-27 MB, for Android 8 or newer. Open the file on your phone to install it. The app tells you when there is a new version, and updates itself when you tap Update.
+Open the file on your phone to install it. The app tells you when there is a new version, and updates itself when you tap Update.
 
 To turn your words into tasks, the AI needs your own Gemini key, which is free at [Google AI Studio](https://aistudio.google.com/apikey). Adding tasks by hand works without it.
 
@@ -132,12 +137,24 @@ A task and its reminder are saved together, or not at all. A feature never touch
 
 The phone never talks to the database or to Gemini. Everything goes through the backend, as JSON over a REST API.
 
+Each part of the picture in detail:
+
 <details>
-<summary>From voice or text to a task</summary>
+<summary>Phone app: what its 27 MB consist of</summary>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/size-dark.svg">
+  <img alt="What the 27 MB of the app consist of, and four ways to keep it small" src="docs/images/size-light.svg" width="100%">
+</picture>
+
+</details>
+
+<details>
+<summary>ai: from voice or text to a task</summary>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/ways-dark.svg">
-  <img alt="Speech or text goes to Gemini in one request and comes back as tasks to check" src="docs/images/ways-light.svg" width="100%">
+  <img alt="Speech or text goes to the ai feature of the server, which asks Gemini once, and comes back as tasks to check" src="docs/images/ways-light.svg" width="100%">
 </picture>
 
 Gemini listens to the recording itself, so no separate speech-to-text service is needed.
@@ -145,27 +162,16 @@ Gemini listens to the recording itself, so no separate speech-to-text service is
 </details>
 
 <details>
-<summary>A request on its way through the backend</summary>
+<summary>tasks: from the phone into the database</summary>
+
+When you save a task, it goes through four layers. Every feature is built like this.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/request-dark.svg">
   <img alt="One task on its way through router, schema, service and repository to PostgreSQL" src="docs/images/request-light.svg" width="100%">
 </picture>
 
-</details>
-
-<details>
-<summary>The database</summary>
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/tables-dark.svg">
-  <img alt="Tasks, sessions, API keys, sync states and email codes belong to one user, and reminders belong to a task" src="docs/images/tables-light.svg" width="100%">
-</picture>
-
-</details>
-
-<details>
-<summary>Several phones in sync</summary>
+**Several phones in sync**
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/sync-dark.svg">
@@ -177,7 +183,17 @@ The app works offline and sends its changes later. If two phones change the same
 </details>
 
 <details>
-<summary>All API requests</summary>
+<summary>PostgreSQL: the tables</summary>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/tables-dark.svg">
+  <img alt="Tasks, sessions, API keys, sync states and email codes belong to one user, and reminders belong to a task" src="docs/images/tables-light.svg" width="100%">
+</picture>
+
+</details>
+
+<details>
+<summary>JSON: all requests of the API</summary>
 
 | Request | What it does | Login |
 | :--- | :--- | :---: |
@@ -191,16 +207,6 @@ The app works offline and sends its changes later. If two phones change the same
 | `GET` `PUT /users/me/api-keys` | Load or save the encrypted keys | yes |
 | `DELETE /users/me` | Delete the account | yes |
 | `GET /health` | Is the server working? | |
-
-</details>
-
-<details>
-<summary>What the app file consists of</summary>
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/size-dark.svg">
-  <img alt="What the 27 MB of the app consist of, and four ways to keep it small" src="docs/images/size-light.svg" width="100%">
-</picture>
 
 </details>
 
