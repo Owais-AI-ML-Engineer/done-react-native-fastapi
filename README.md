@@ -68,8 +68,12 @@ Saving, changing, deleting, reminding and searching use **no tokens**.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/tokens-dark.svg">
-  <img alt="One request instead of four, and six ways to save tokens. It is free to start and works without AI too" src="docs/images/tokens-light.svg" width="100%">
+  <img alt="One request instead of four, and six ways to save tokens" src="docs/images/tokens-light.svg" width="100%">
 </picture>
+
+**Free to start.** Everybody uses their own Gemini key from the free tier, so there is no shared LLM bill.
+
+**Works without AI too.** Without a key, a small parser on the phone makes the task.
 
 <details>
 <summary>All techniques, and where they are in the code</summary>
@@ -100,21 +104,18 @@ Saving, changing, deleting, reminding and searching use **no tokens**.
 
 <br>
 
-**Fallback** decides what happens if a model can't answer or its limit is reached. Done switches by itself, first to the next model, then to the next key.
+**Fallback** decides what happens if a model can't answer. Every key and model gets at most one try for each request, so there are no endless retries.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/fallback-dark.svg">
-  <img alt="Key 1 has reached the limit of all three models, so Key 2 answers. Below: what happens after each kind of problem" src="docs/images/fallback-light.svg" width="100%">
+  <img alt="Key 1: the first model is busy, the second one answers, the rest is not needed. Below: what happens after each kind of problem" src="docs/images/fallback-light.svg" width="100%">
 </picture>
 
-<br>
+**When a limit is reached**, Done tries the next model with the same key. If all models of that key are used up, it goes on with the next key. A model that is used up is left out for 60 seconds, so the next request loses no time.
 
-**Several keys** are added in the app, in four steps.
+**To add several keys**, open **Settings → Gemini API keys → Add API key**, and repeat it for each key. Done uses them from top to bottom. They are hidden on the screen and encrypted on the phone and on the server.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/keys-dark.svg">
-  <img alt="Open Settings, tap Gemini API keys, tap Add API key, then paste and save, once for each key. Done uses the keys from top to bottom. They are hidden and encrypted. Google counts one limit for each project, so a second key of the same project is only a spare." src="docs/images/keys-light.svg" width="100%">
-</picture>
+Google counts the limit for each project, not for each key. So a second key from the same Google project is a spare if the first one stops working, but it adds no extra requests.
 
 <br>
 <br>
@@ -224,8 +225,12 @@ The app works offline and sends its changes later. If two phones change the same
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/supabase-dark.svg">
-  <img alt="Supabase offers login, API and database. In Done, login and API are my own FastAPI code, and the database is Supabase. The reasons: my own rules, free to start, easy to move, closed tables" src="docs/images/supabase-light.svg" width="100%">
+  <img alt="Supabase offers login, API and database. In Done, login and API are my own FastAPI code, and the database is Supabase" src="docs/images/supabase-light.svg" width="100%">
 </picture>
+
+I built the login and the API myself, so that I control every rule. Online, Supabase hosts the PostgreSQL database, which is free to start with and needs no server of my own.
+
+It is normal PostgreSQL, so Done can move to another host at any time. All tables are closed to the public API of Supabase, and only the backend can read them.
 
 <br>
 <br>
